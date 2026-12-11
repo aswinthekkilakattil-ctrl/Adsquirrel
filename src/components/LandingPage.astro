@@ -55,7 +55,7 @@ const cards = [
   {slug:'website-design',icon:'globe',title:'Websites that work',text:'Make that first click count. Fast, intuitive websites that connect a good customer experience to your business goals.',tags:'WEB DESIGN · DEVELOPMENT',color:'blue'},
 ];
 ---
-<SiteLayout {place} {industry} {noindex} {canonical}>
+<SiteLayout {place} {industry} {noindex} {canonical} hasContactForm>
   <main id="main">
     <LandingHero eyebrow="AdSquirrel Digital Marketing">
         <Fragment slot="title">{industry ? `Digital marketing for ${industryName} in ` : <>Digital marketing<br class="desktop-break" /> agency in </>}<HeroArea {area} localize /><span class="heading-dot">.</span></Fragment>

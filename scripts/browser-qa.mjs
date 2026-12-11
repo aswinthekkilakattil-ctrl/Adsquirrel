@@ -136,6 +136,30 @@ try {
     }
   });
 
+  await check('Floating contact stays visible and leads to a working form', async () => {
+    for (const width of [390, 1440]) {
+      await viewport(width, 844);
+      for (const [path, target] of [
+        ['/', '#contact'],
+        ['/locations/chalakudy/', '#contact'],
+        ['/services/seo/chalakudy/', '#contact'],
+        ['/work/keraladeco-contracting/', '#contact'],
+        ['/kerala-digital-marketing-audit/', '/#contact'],
+        ['/work/', '/#contact'],
+      ]) {
+        await navigate(path, path);
+        const button = await evaluate(`(() => {
+          const link = document.querySelector('.floating-contact');
+          const rect = link.getBoundingClientRect();
+          return { position: getComputedStyle(link).position, visible: rect.right <= innerWidth && rect.bottom <= innerHeight && rect.height >= 48, href: link.getAttribute('href') };
+        })()`);
+        assert.deepEqual(button, { position: 'fixed', visible: true, href: target }, path);
+      }
+    }
+    await evaluate("document.querySelector('.floating-contact').click()");
+    await until("location.pathname === '/' && location.hash === '#contact' && !!document.querySelector('#contact-form')", 'Contact button did not reach the homepage form.');
+  });
+
   await check('Mobile navigation opens, closes and supports Escape', async () => {
     await viewport(390, 844); await navigate('/', '/');
     await evaluate(`document.querySelector('.menu-toggle').click()`);

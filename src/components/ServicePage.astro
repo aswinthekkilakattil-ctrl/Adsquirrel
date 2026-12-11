@@ -36,7 +36,7 @@ const officeText = place
 const chipPlaces = place ? nearby : priorityPlaces.filter((item) => servicePlaces.includes(item));
 const locationValue = place ? (place.type === 'district' ? `${place.name} district` : `${place.name}, ${place.district}`) : '';
 ---
-<SiteLayout title={meta.title} description={meta.description} canonical={meta.canonical} schema={getServiceStructuredData(service, place)} heroPlace={place ? placeLabel(place) : ''}>
+<SiteLayout title={meta.title} description={meta.description} canonical={meta.canonical} schema={getServiceStructuredData(service, place)} heroPlace={place ? placeLabel(place) : ''} hasContactForm>
   <main id="main">
     <LandingHero eyebrow={service.short}>
       <Fragment slot="title">{service.title} in <HeroArea {area} /><span class="heading-dot">.</span></Fragment>

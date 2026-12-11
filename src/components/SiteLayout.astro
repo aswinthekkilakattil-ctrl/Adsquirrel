@@ -3,7 +3,8 @@ import Seo from './Seo.astro';
 import Icon from './Icon.astro';
 import { SITE, getPageMeta, getStructuredData } from '../lib/site.mjs';
 import '../styles/global.css';
-const { place, industry, noindex = false } = Astro.props;
+const { place, industry, noindex = false, hasContactForm = false } = Astro.props;
+const contactHref = hasContactForm ? '#contact' : '/#contact';
 const meta = getPageMeta({ place, industry, path: Astro.url.pathname });
 const title = Astro.props.title || meta.title;
 const description = Astro.props.description || meta.description;
@@ -44,10 +45,11 @@ const searchConsoleToken = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
       <nav id="main-navigation" aria-label="Main navigation">
         <a href="/services/">What we do</a><a href="/industries/">Who we help</a><a href="/locations/">Where we work</a><a href="/guides/">Guides</a><a href="/work/">Work</a><a href="/about/">About</a>
       </nav>
-      <a class="header-cta" href={Astro.url.pathname.startsWith('/locations/') && place || Astro.url.pathname.startsWith('/industries/') && industry || /^\/(?:services|work)\/.+|^\/about\/$/.test(Astro.url.pathname) || Astro.url.pathname === '/' ? '#contact' : '/#contact'}>Let’s talk <Icon size={17} /></a>
+      <a class="header-cta" href={contactHref}>Let’s talk <Icon size={17} /></a>
       <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span></button>
     </header>
     <slot />
+    <a class="button button-dark floating-contact" href={contactHref}><Icon name="mail" size={18} />Contact us</a>
     <footer class="site-footer">
       <div class="footer-top"><a href="/" class="wordmark">adsquirrel<span class="brand-dot">.</span></a><p>Big ideas. Local understanding.<br />A little squirrel energy.</p><a class="back-top" href="#top">Back to top ↑</a></div>
       <div class="footer-columns"><div><span class="eyebrow">FIND US</span><address>1st Floor, Kinfra Hi-Tech Park,<br />Kalamassery, Kerala – 683503</address><a href="https://www.google.com/maps/search/?api=1&query=Kinfra+Hi-Tech+Park+Kalamassery+Kerala+683503" target="_blank" rel="noopener noreferrer">Get directions ↗</a></div><div><span class="eyebrow">SAY HELLO</span><a href={`mailto:${SITE.email}`}>Email AdSquirrel</a><a href="tel:+919846730362">+91 98467 30362</a><a href="https://www.instagram.com/ad.squirrel" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div><div><span class="eyebrow">EXPLORE</span><a href="/about/">About us</a><a href="/services/">Our services</a><a href="/guides/">Guides</a><a href="/locations/">Across Kerala</a><a href="/industries/">Your industry</a><a href="/#faq">A few answers</a><a href="/privacy/">Privacy policy</a></div><div class="footer-note"><img class="footer-logo" src="/icon-192.png" alt="" width="40" height="40" loading="lazy" /><p>Thinking beyond boundaries.</p><span class="malayalam" lang="ml">നമസ്കാരം.</span></div></div>
@@ -56,3 +58,22 @@ const searchConsoleToken = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
     <script src="../scripts/site.ts"></script>
   </body>
 </html>
+
+<style>
+  .floating-contact {
+    position: fixed;
+    z-index: 10;
+    inset-inline-end: max(1rem, env(safe-area-inset-right));
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    gap: .5rem;
+    min-height: 48px;
+    padding: .625rem 1rem;
+    border-radius: 999px;
+    font-size: .875rem;
+    box-shadow: 0 4px 16px #24242640;
+  }
+
+  .site-footer {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+</style>

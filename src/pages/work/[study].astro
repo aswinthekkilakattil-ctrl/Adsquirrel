@@ -27,7 +27,7 @@ schema['@graph'].push({
   datePublished: caseStudiesUpdated,
 });
 ---
-<SiteLayout {title} description={study.description} {canonical} {schema}>
+<SiteLayout {title} description={study.description} {canonical} {schema} hasContactForm>
   <main id="main">
     <LandingHero eyebrow={study.sector}>
       <Fragment slot="title"><span class="hero-place">{study.client}</span> case study</Fragment>
