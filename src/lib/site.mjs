@@ -45,16 +45,21 @@ export function pagePath({ place, industry } = {}) {
 }
 
 export function getPageMeta({ place, industry, path } = {}) {
-  const title = place && industry
+  const canonicalPath = path || pagePath({ place, industry });
+  const title = canonicalPath === '/'
+    ? 'Digital Marketing Agency in Kerala | AdSquirrel'
+    : place && industry
     ? `Digital marketing for ${industry.name} in ${place.name} | AdSquirrel`
     : place ? `Digital marketing agency in ${place.name}, Kerala | AdSquirrel`
     : industry ? `Digital marketing for ${industry.name} businesses | AdSquirrel`
     : 'AdSquirrel — Digital marketing agency in Kerala';
   const localDescription = industry ? getLocalIndustry(place, industry)?.description : localNotes[place?.slug]?.description || getPlaceProfile(place)?.description;
-  const description = localDescription || (industry
+  const description = canonicalPath === '/'
+    ? 'AdSquirrel is a digital marketing agency in Kerala offering SEO, Google Ads, Meta ads and web design for businesses in Kodungallur and across Central Kerala.'
+    : localDescription || (industry
     ?`${industry.description} AdSquirrel supports ${industry.name.toLowerCase()} businesses${place ? ` in ${place.name}` : ' across Kerala'} with SEO, paid advertising, content and websites.`
     : `AdSquirrel helps businesses in ${place?.name || 'Kerala'} get found and turn interest into enquiries through local SEO, performance marketing, branding and websites.`);
-  return { title, description, canonical: `${SITE.url}${path || pagePath({ place, industry })}` };
+  return { title, description, canonical: `${SITE.url}${canonicalPath}` };
 }
 
 export function getFaqs({ place, industry } = {}) {
@@ -71,7 +76,9 @@ export function getFaqs({ place, industry } = {}) {
   const area = place ? (place.type === 'district' ? `${place.name} district` : place.name) : 'Kerala';
   const hiring = {
     question: `How do I choose the best digital marketing agency for my business in ${area}?`,
-    answer: `Compare experience with businesses like yours, who will do the work, what the fee covers and how results will be reported. An independent digital marketer can suit a focused brief. An agency can cover campaigns, SEO, creative and your website when the work spans several channels.`,
+    answer: !place && !industry
+      ? 'Ask for comparable work, a written scope and a sample report. For a business in Central Kerala, ask how the team will reach customers in the towns you serve, create content in English and Malayalam, and measure qualified enquiries. Confirm who owns the ad accounts and website.'
+      : 'Compare experience with businesses like yours, who will do the work, what the fee covers and how results will be reported. An independent digital marketer can suit a focused brief. An agency can cover campaigns, SEO, creative and your website when the work spans several channels.',
   };
   const industryFaqs = getLocalIndustry(place, industry)?.faqs;
   if (industryFaqs) return [...industryFaqs, general[1], general[4]];

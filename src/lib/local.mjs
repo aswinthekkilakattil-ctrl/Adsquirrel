@@ -202,13 +202,14 @@ export const localNotes = {
     ],
   },
   'kodungallur-thrissur': {
-    description: 'Digital marketing in Kodungallur for heritage tourism, restaurants, retail and local services. Google Maps visibility, Meta and Google ads from AdSquirrel.',
+    description: 'Digital marketing in Kodungallur for local businesses. AdSquirrel offers local SEO, Google Ads, Meta ads and websites built to generate enquiries.',
     about: 'Kodungallur is linked to the ancient port of Muziris and is known for the Kodungallur Bhagavathy Temple and the Cheraman Juma Masjid, part of the Muziris Heritage Project.',
     economy: 'Heritage and pilgrim tourism, retail, fishing and coastal trade, and services for the surrounding towns.',
     marketing: 'Heritage tourism and festival seasons bring visitors from outside the town, so homestays, restaurants and retail should be easy to find on Google Maps and in English as well as Malayalam.',
     seasons: ['Bharani festival at the Bhagavathy temple', 'Muziris heritage tourism season', 'Onam and Ramadan', 'Wedding season'],
     industries: ['homestays', 'restaurants', 'retail', 'tour-operators', 'seafood', 'healthcare'],
     faqs: [
+      { question: 'What digital marketing services do you offer in Kodungallur?', answer: 'We offer local SEO, Google Ads, Meta ads and website design for businesses in Kodungallur. We can start with one priority, such as helping nearby customers find a shop or helping a contractor receive more detailed quote requests.' },
       { question: 'How can Kodungallur businesses reach heritage tourists?', answer: 'Get listed accurately on Google Maps with photos, hours and reviews, publish short guides that mention nearby heritage sites, and run ads to travellers planning Muziris visits.' },
       { question: 'Should we market in English as well as Malayalam?', answer: 'For tourism and hospitality, yes. Visitors from other states and abroad search in English, while local customers respond to Malayalam.' },
       { question: 'Is Cranganore the same as Kodungallur?', answer: 'Yes. Cranganore is the historic English name, still used by some visitors and in heritage material.' },
