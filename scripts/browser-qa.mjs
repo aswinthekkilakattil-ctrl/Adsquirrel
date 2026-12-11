@@ -127,7 +127,7 @@ try {
     assert.equal(new Set(expected).size, expected.length);
     const linkSlugs = (selector) => evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(selector)}), link => link.pathname.split('/')[2])`);
     assert.deepEqual(await linkSlugs('#locations .place-chips a'), expected);
-    await evaluate("document.querySelector('#location-input').focus()");
+    await evaluate("const input = document.querySelector('#location-input'); input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true }));");
     await until("document.querySelector('#location-options option')?.value.startsWith('Kodungallur')", 'Priority suggestions did not load.');
     await navigate('/locations/', '/locations/');
     assert.deepEqual(await linkSlugs('section[aria-labelledby="priority-areas"] .place-chips a'), expected);
