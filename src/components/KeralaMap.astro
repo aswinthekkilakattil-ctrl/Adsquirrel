@@ -1,16 +1,36 @@
 ---
 import map from '../data/kerala-map.json';
+const capitals = map.capitals.toSorted((a, b) => a.y - b.y);
 ---
 
-<div class="kerala-graphic">
+<div class="kerala-graphic" data-kerala-map>
   <div class="map-brand"><img src="/icon-192.png" alt="" width="28" height="28" loading="lazy" /><span>ad<span class="map-brand-light">squirrel</span><span class="map-brand-dot">.</span></span></div>
   <svg viewBox={map.viewBox} role="img" aria-label="Map of Kerala with its fourteen district headquarters marked by green dots">
     <path d={map.outline} fill="#7f786d" fill-rule="evenodd" />
     <g fill="#b4e65b">
-      {map.capitals.map(capital => <circle cx={capital.x} cy={capital.y} r="3.6" />)}
+      {capitals.map((capital, index) => (
+        <g style={`--marker-delay: ${index * 110}ms`}>
+          <circle class="marker-ripple" cx={capital.x} cy={capital.y} r="7" fill="none" stroke="#b4e65b" stroke-width="1.5" />
+          <circle class="marker-dot" cx={capital.x} cy={capital.y} r="3.6" />
+        </g>
+      ))}
     </g>
   </svg>
 </div>
+
+<script>
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < 0.2) continue;
+        entry.target.classList.add('is-animated');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('[data-kerala-map]').forEach((map) => observer.observe(map));
+  }
+</script>
 
 <style>
   .map-brand { position: absolute; bottom: 18px; left: 20px; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; letter-spacing: -1px; line-height: 1; color: #1f1d1a; }
@@ -18,6 +38,24 @@ import map from '../data/kerala-map.json';
   .map-brand-light { font-weight: 500; }
   .map-brand-dot { color: var(--purple); }
   .kerala-graphic > svg { width: auto; max-width: calc(100% - 40px); height: 368px; margin-block: 26px; transform: none; }
+  .marker-ripple { opacity: 0; }
+  .marker-ripple, .marker-dot { transform-box: fill-box; transform-origin: center; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-animated .marker-ripple { animation: marker-ripple 1.4s ease-out var(--marker-delay) 2; }
+    .is-animated .marker-dot { animation: marker-pulse 1.4s ease-in-out var(--marker-delay) 2; }
+  }
+
+  @keyframes marker-ripple {
+    from { opacity: .85; transform: scale(.55); }
+    to { opacity: 0; transform: scale(2.4); }
+  }
+
+  @keyframes marker-pulse {
+    0%, 70%, 100% { transform: scale(1); }
+    28% { transform: scale(1.5); }
+  }
+
   @media (max-width: 600px) {
     .kerala-graphic > svg { height: 288px; margin-block: 20px; }
   }

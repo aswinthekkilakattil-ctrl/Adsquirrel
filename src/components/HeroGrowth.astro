@@ -1,18 +1,22 @@
-<figure class="hero-growth" aria-label="Strategy, creativity and momentum: room for your business to grow.">
+<figure class="hero-growth" data-growth-illustration aria-label="Strategy, creativity and momentum: room for your business to grow.">
   <svg class="growth-illustration" viewBox="0 0 500 390" fill="none" aria-hidden="true">
     <!-- An open field, three rising forms, and one connected path. -->
     <circle cx="265" cy="220" r="184" stroke="#ded9e5" />
     <circle cx="265" cy="220" r="141" stroke="#e5e0e9" stroke-dasharray="2 7" />
     <path d="M35 386H465" stroke="#d5cfdc" />
-    <path d="M79 386V280a58 58 0 0 1 116 0v106" fill="#e7def3" />
-    <path d="M180 386V207a68 68 0 0 1 136 0v179" fill="#7650d5" />
-    <path d="M288 386V131a68 68 0 0 1 136 0v255" fill="#d6f47a" />
-    <path d="M316 386V207a68 68 0 0 0-28-55v234" fill="#6540bd" />
-    <path d="M111 339C172 339 190 287 232 267S329 233 364 150" stroke="#f8f7f3" stroke-width="2" stroke-dasharray="5 7" />
-    <circle cx="111" cy="339" r="6" fill="#f8f7f3" />
-    <circle cx="232" cy="267" r="6" fill="#f8f7f3" />
-    <circle cx="364" cy="150" r="19" fill="#242426" />
-    <path d="M356 158L372 142M356 142H372V158" stroke="#d6f47a" stroke-width="1.6" />
+    <path class="growth-bar" d="M79 386V280a58 58 0 0 1 116 0v106" fill="#e7def3" />
+    <path class="growth-bar growth-bar-middle" d="M180 386V207a68 68 0 0 1 136 0v179" fill="#7650d5" />
+    <g class="growth-bar growth-bar-tall">
+      <path d="M288 386V131a68 68 0 0 1 136 0v255" fill="#d6f47a" />
+      <path d="M316 386V207a68 68 0 0 0-28-55v234" fill="#6540bd" />
+    </g>
+    <path class="growth-trail" d="M111 339C172 339 190 287 232 267S329 233 364 150" stroke="#f8f7f3" stroke-width="2" stroke-dasharray="5 7" />
+    <circle class="growth-point" cx="111" cy="339" r="6" fill="#f8f7f3" />
+    <circle class="growth-point growth-point-middle" cx="232" cy="267" r="6" fill="#f8f7f3" />
+    <g class="growth-point growth-arrow">
+      <circle cx="364" cy="150" r="19" fill="#242426" />
+      <path d="M356 158L372 142M356 142H372V158" stroke="#d6f47a" stroke-width="1.6" />
+    </g>
     <g stroke="#7650d5" stroke-width="1.5">
       <path d="M137 78V120M116 99H158M122 84L152 114M122 114L152 84" />
       <path d="M450 235V255M440 245H460" />
@@ -22,6 +26,23 @@
   </svg>
   <figcaption><span>Strategy</span><span>Creativity</span><span>Momentum</span></figcaption>
 </figure>
+
+<script>
+  if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < .25) continue;
+        entry.target.classList.add('growth-in-view');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .25 });
+
+    document.querySelectorAll('[data-growth-illustration]').forEach((illustration) => {
+      illustration.classList.add('growth-ready');
+      observer.observe(illustration);
+    });
+  }
+</script>
 
 <style>
   .hero-growth { width: 100%; max-width: 510px; justify-self: end; min-width: 0; }
@@ -36,6 +57,35 @@
     text-transform: uppercase;
   }
   .growth-illustration { display: block; width: 100%; height: auto; margin-top: 6px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .growth-ready .growth-bar { transform-box: fill-box; transform-origin: center bottom; }
+    .growth-ready .growth-point { transform-box: fill-box; transform-origin: center; }
+    .growth-ready:not(.growth-in-view) :is(.growth-bar, .growth-trail, .growth-point) { opacity: 0; }
+
+    .growth-in-view .growth-bar { animation: growth-rise .75s cubic-bezier(.22, .75, .25, 1) var(--growth-delay, 0s) both; }
+    .growth-bar-middle { --growth-delay: .15s; }
+    .growth-bar-tall { --growth-delay: .3s; }
+    .growth-in-view .growth-trail { animation: growth-draw .85s ease-in-out .65s both; }
+    .growth-in-view .growth-point { animation: growth-pop .35s ease-out var(--growth-delay, .65s) both; }
+    .growth-point-middle { --growth-delay: 1.05s; }
+    .growth-arrow { --growth-delay: 1.45s; }
+  }
+
+  @keyframes growth-rise {
+    from { opacity: 0; transform: scaleY(.08); }
+    to { opacity: 1; transform: scaleY(1); }
+  }
+
+  @keyframes growth-draw {
+    from { clip-path: inset(-5px 100% -5px -5px) fill-box; }
+    to { clip-path: inset(-5px -5px -5px -5px) fill-box; }
+  }
+
+  @keyframes growth-pop {
+    from { opacity: 0; transform: scale(.65); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
   @media (max-width: 1000px) {
     .hero-growth { max-width: 450px; justify-self: center; }
   }

@@ -3,6 +3,15 @@ type Industry = {name:string;slug:string;description:string;audience:string;serv
 type Catalog = {priorityPlaceSlugs:string[];places:Place[];industries:Industry[];combinations:{place:string;industry:string}[];allCombinations?:boolean};
 const menu = document.querySelector<HTMLButtonElement>('.menu-toggle');
 const nav = document.querySelector<HTMLElement>('#main-navigation');
+
+if (CSS.supports('animation-timeline: view()') && CSS.supports('animation-range: entry 0% cover 25%')) {
+  const headings = Array.from(document.querySelectorAll('main h1, main h2, main h3, main h4'))
+    .filter((heading) => !heading.closest('.service-card'));
+  headings.forEach((heading, index) => {
+    heading.setAttribute('data-heading-reveal', index % 2 === 0 ? 'left' : 'right');
+  });
+}
+
 function closeMenu(){menu?.setAttribute('aria-expanded','false');menu?.setAttribute('aria-label','Open navigation');if(nav)nav.dataset.open='false';}
 menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');if(nav)nav.dataset.open=String(open)});
 nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
