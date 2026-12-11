@@ -67,33 +67,6 @@ async function applyIntent(){
   }catch{if(intentStatus)intentStatus.textContent='Personalization is temporarily unavailable. You can still explore our services.';}
 }
 applyIntent();
-// The place of the page a visitor entered on (e.g. from a search result for Irinjalakuda) is kept for the
-// visit and takes priority over the IP location on the home page.
-const ENTRY_PLACE_KEY='adsquirrel-entry-place';
-try{const entryPlace=document.body.dataset.heroPlace;if(entryPlace&&!sessionStorage.getItem(ENTRY_PLACE_KEY))sessionStorage.setItem(ENTRY_PLACE_KEY,entryPlace)}catch{}
-async function visitorPlace(){
-  try{const entry=sessionStorage.getItem(ENTRY_PLACE_KEY);if(entry)return [entry]}catch{}
-  const geo=await fetch('/geo.json',{cache:'no-store'}).then(r=>r.ok?r.json():undefined) as {country?:string;region?:string;city?:string}|undefined;
-  if(geo?.country!=='IN'||geo.region!=='KL'||!geo.city)return undefined;
-  const names=await fetch('/api/hero-places.json').then(r=>r.ok?r.json():{}) as Record<string,string[]>;
-  return names[geo.city.toLowerCase().replace(/[^a-z0-9]/g,'')];
-}
-// Home page only: show the visitor's place in the hero — the entry page's place first, otherwise their
-// Kerala town from the approximate IP location Vercel provides. Visitors outside Kerala, unknown cities
-// and crawlers keep "Kerala". The swap is skipped if it would wrap the headline, so it never shifts the page.
-async function localizeHero(){
-  const query=new URLSearchParams(window.location.search);
-  if(window.location.pathname!=='/'||document.body.dataset.place||['location','industry','q'].some(key=>query.has(key)))return;
-  const target=document.querySelector<HTMLElement>('[data-location-name]');const text=target?.firstChild;if(!target||text?.nodeType!==Node.TEXT_NODE)return;
-  try{
-    const options=await visitorPlace();if(!options?.length)return;
-    const heading=target.closest('h1');const before=heading?.getBoundingClientRect().height;const original=text.textContent;
-    // Use the first name that fits on the headline's existing lines.
-    for(const name of options){text.textContent=name;if(!heading||before===undefined||heading.getBoundingClientRect().height<=before+1){target.dataset.localized=name;return;}}
-    text.textContent=original;
-  }catch{}
-}
-localizeHero();
 // Analytics events for enquiries; a no-op when analytics is not configured.
 const track=(name:string,params:Record<string,string>)=>{const gtag=(window as unknown as {gtag?:(...args:unknown[])=>void}).gtag;gtag?.('event',name,{...params,page_path:location.pathname})};
 document.addEventListener('click',event=>{const link=(event.target as Element|null)?.closest?.('a[href^="tel:"],a[href^="mailto:"],a[href*="wa.me/"]') as HTMLAnchorElement|null;if(link)track('generate_lead',{method:link.dataset.lead||(link.protocol==='tel:'?'phone':link.protocol==='mailto:'?'email':'whatsapp')})});

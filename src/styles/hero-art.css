@@ -12,7 +12,7 @@
 }
 .hero--flow .hero-copy { min-width: 0; }
 .hero--flow .hero-eyebrow {
-  font-size: clamp(var(--text-small), 1.2vw, var(--text-lead));
+  font-size: clamp(14px, 1.2vw, 18px);
   margin-bottom: 18px;
 }
 .hero--flow h1 { max-width: 780px; overflow-wrap: anywhere; }

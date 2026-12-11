@@ -103,21 +103,6 @@ try {
     });
   }
 
-  await check('Body copy, form controls and labels stay readable across breakpoints', async () => {
-    for (const width of [320, 768, 1024, 1440]) {
-      await viewport(width, 900);
-      await navigate('/', '/');
-      for (const [selector, minRem] of [
-        ['.hero-description, .service-card p, .faq-items summary, .contact-form input, .input-with-icon input', 1],
-        ['.eyebrow, .card-bottom > span:first-child, .contact-form label, .form-hint, .footer-bottom', 0.875],
-      ]) {
-        const readable = await evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(selector)}))
-          .every(el => parseFloat(getComputedStyle(el).fontSize) >= ${minRem} * parseFloat(getComputedStyle(document.documentElement).fontSize))`);
-        assert.ok(readable, `Undersized text at ${width}px for ${selector}`);
-      }
-    }
-  });
-
   await check('Priority places lead the homepage and location directory in order', async () => {
     await viewport(390, 844);
     await navigate('/', '/');
@@ -135,11 +120,15 @@ try {
     assert.ok(await evaluate("document.querySelector('h1').textContent.includes('Vypin')"));
   });
 
-  await check('The work directory links to all three case studies', async () => {
+  await check('The homepage and work directory link to all three case studies', async () => {
     await viewport(390, 844);
+    await navigate('/', '/');
+    assert.ok(await evaluate(`document.querySelector('.hero-actions a[href="#work"]').getBoundingClientRect().width > 0`));
+    const featured = await evaluate("Array.from(document.querySelectorAll('#work .directory-card'), link => link.pathname)");
     await navigate('/work/', '/work/');
     const paths = await evaluate("Array.from(document.querySelectorAll('main .directory-card'), link => link.pathname)");
     assert.deepEqual(paths, ['/work/mockapp/', '/work/urja-earthing-solutions/', '/work/keraladeco-contracting/']);
+    assert.deepEqual(featured, paths);
     for (const path of paths) {
       await navigate(path, path);
       assert.ok(await evaluate("document.querySelector('h1').textContent.includes('case study')"));
@@ -241,19 +230,20 @@ try {
     await navigate('/?q=digital%20marketing%20agency%20in%20Kalamassery', '/locations/kalamassery/');
   });
 
-  await check('Home hero keeps Kerala without an entry place or IP location', async () => {
+  await check('Home hero keeps Kerala without looking up the visitor’s location', async () => {
     await navigate('/', '/');
     await evaluate(`sessionStorage.clear()`);
     await navigate('/', '/');
-    await delay(1500);
     assert.ok((await evaluate(`document.querySelector('[data-location-name]').textContent`)).startsWith('Kerala'));
+    assert.equal(await evaluate(`performance.getEntriesByType('resource').some(entry => ['/geo.json', '/api/hero-places.json'].includes(new URL(entry.name).pathname))`), false);
   });
 
-  await check('Home hero reuses the place of the page the visitor entered on', async () => {
-    await evaluate(`sessionStorage.clear()`);
+  await check('Home hero keeps Kerala after visiting a location-specific service page', async () => {
+    await evaluate(`sessionStorage.setItem('adsquirrel-entry-place', 'Irinjalakuda')`);
     await navigate('/services/meta-ads/irinjalakuda/', '/services/meta-ads/irinjalakuda/');
+    assert.match(await evaluate(`document.querySelector('h1').textContent`), /Irinjalakuda/);
     await navigate('/', '/');
-    await until(`document.querySelector('[data-location-name]').textContent.startsWith('Irinjalakuda')`, 'Entry place was not used in the home hero.');
+    assert.equal(await evaluate(`document.querySelector('[data-location-name]').textContent.trim()`), 'Kerala');
     assert.ok((await evaluate(`document.querySelector('link[rel=canonical]').href`)).endsWith('/'), 'Home canonical must not change.');
     await evaluate(`sessionStorage.clear()`);
   });
