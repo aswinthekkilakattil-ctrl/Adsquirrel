@@ -7,6 +7,7 @@ import { CONTENT_UPDATED } from './site.mjs';
 import { localNotes } from './local.mjs';
 import { priorityPlaceSlugs, vypin } from './priority-places.mjs';
 import { caseStudies, caseStudiesUpdated, caseStudyPath } from './case-studies.mjs';
+import { chalakudyIndustrySlugs } from './chalakudy-industries.mjs';
 
 export const places = [...placesData, vypin];
 export const industries = industryData;
@@ -30,10 +31,17 @@ const selectedPlaces = places.filter((place) => place.type === 'district' || ['k
 const preferredCategories = ['restaurants', 'hotels', 'healthcare', 'real-estate', 'education', 'retail'];
 const selectedIndustries = preferredCategories.map((slug) => industriesBySlug.get(slug)).filter(Boolean);
 if (!selectedIndustries.length) selectedIndustries.push(...industries.slice(0, 6));
-const combinationCount = fullCombinations ? places.length * industries.length : selectedPlaces.length * selectedIndustries.length;
+const chalakudy = placesBySlug.get('chalakudy');
+const chalakudyIndustries = chalakudyIndustrySlugs.map((slug) => industriesBySlug.get(slug));
+const combinationCount = fullCombinations ? places.length * industries.length : selectedPlaces.length * selectedIndustries.length + chalakudyIndustries.length;
 if (!Number.isSafeInteger(maximum) || maximum < 0) throw new Error('MAX_COMBINATION_PAGES must be a nonnegative safe integer.');
 if (combinationCount > maximum) throw new Error(`Requested ${combinationCount.toLocaleString()} combination pages; MAX_COMBINATION_PAGES=${maximum}. Review the cost and content, then raise the explicit budget to proceed.`);
-export const combinations = (fullCombinations ? places : selectedPlaces).flatMap((place) => (fullCombinations ? industries : selectedIndustries).map((industry) => ({ place, industry })));
+export const combinations = fullCombinations
+  ? places.flatMap((place) => industries.map((industry) => ({ place, industry })))
+  : [
+      ...selectedPlaces.flatMap((place) => selectedIndustries.map((industry) => ({ place, industry }))),
+      ...chalakudyIndustries.map((industry) => ({ place: chalakudy, industry })),
+    ];
 export const combinationKeys = new Set(combinations.map(({ place, industry }) => `${place.slug}/${industry.slug}`));
 export const directoryPaths = districts.flatMap((district) => Array.from({ length: Math.max(1, Math.ceil(places.filter((place) => place.district === district.name && place.slug !== district.slug).length / 200)) }, (_, index) => `/locations/district/${district.slug}/${index + 1}/`));
 

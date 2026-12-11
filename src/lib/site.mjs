@@ -1,4 +1,5 @@
 import { localNotes } from './local.mjs';
+import { getLocalIndustry } from './chalakudy-industries.mjs';
 
 const configuredOrigin = import.meta.env?.SITE_URL || process.env.SITE_URL || 'https://www.adsquirrel.in';
 export const SITE = {
@@ -47,7 +48,7 @@ export function getPageMeta({ place, industry, path } = {}) {
     : place ? `Digital marketing agency in ${place.name}, Kerala | AdSquirrel`
     : industry ? `Digital marketing for ${industry.name} businesses | AdSquirrel`
     : 'AdSquirrel — Digital marketing agency in Kerala';
-  const localDescription = place && !industry ? localNotes[place.slug]?.description : undefined;
+  const localDescription = industry ? getLocalIndustry(place, industry)?.description : localNotes[place?.slug]?.description;
   const description = localDescription || (industry
     ?`${industry.description} AdSquirrel supports ${industry.name.toLowerCase()} businesses${place ? ` in ${place.name}` : ' across Kerala'} with SEO, paid advertising, content and websites.`
     : `AdSquirrel helps businesses in ${place?.name || 'Kerala'} get found and turn interest into enquiries through local SEO, performance marketing, branding and websites.`);
@@ -68,6 +69,8 @@ export function getFaqs({ place, industry } = {}) {
     question: `How do I choose the best digital marketing agency for my business in ${area}?`,
     answer: `Compare experience with businesses like yours, who will do the work, what the fee covers and how results will be reported. An independent digital marketer can suit a focused brief. An agency can cover campaigns, SEO, creative and your website when the work spans several channels.`,
   };
+  const industryFaqs = getLocalIndustry(place, industry)?.faqs;
+  if (industryFaqs) return [...industryFaqs, general[1], general[4]];
   return local.length ? [...local, hiring, general[1], general[3]] : [...general, hiring];
 }
 

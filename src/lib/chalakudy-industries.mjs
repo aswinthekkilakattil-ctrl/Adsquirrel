@@ -1,0 +1,175 @@
+const industries = {
+  resorts: {
+    description: 'Digital marketing for Chalakudy and Athirappilly resorts. Promote stay packages with better property pages, direct booking paths and measurable campaigns.',
+    heading: 'Help getaway planners choose a stay',
+    context: 'Athirappilly Falls is in Chalakudy taluk. A resort can answer the questions that usually come before a booking: how to reach the property, what is included in the rate, and which room suits the group.',
+    actions: [
+      'Create a page for each real package with room types, meal inclusions, cancellation terms and a booking button.',
+      'Use current property photographs and give directions from Chalakudy. Link to official visitor information for questions about waterfall access.',
+      'Measure confirmed direct bookings separately from WhatsApp clicks and count cancellations when comparing campaigns.',
+    ],
+    faqs: [{ question: 'Can we advertise weekday stays separately from weekend packages?', answer: 'Yes. Give each offer its own dates and inclusions, and compare confirmed bookings and net revenue for each offer.' }],
+    source: { label: 'Thrissur district guide to Athirappilly Falls', href: 'https://thrissur.nic.in/en/tourist-place/athirappilly-waterfall/' },
+    services: ['google-ads', 'website-design', 'video-production'],
+  },
+  homestays: {
+    description: 'Local SEO and direct enquiries for Chalakudy homestays. Show room capacity, arrival directions and house rules before guests message you.',
+    heading: 'Give guests the information they need to arrive',
+    context: 'Someone choosing a family-run homestay around Chalakudy needs to know who hosts it, how many guests it can sleep, and whether parking or late arrival is possible. Put those answers on a single, easy-to-share page.',
+    actions: [
+      'List each room’s capacity, bathroom arrangements, kitchen access and any stairs or access limitations.',
+      'Include a map pin, a landmark for the final turn and a contact for arrival. Show check-in times and rules before anyone asks for availability.',
+      'Offer an enquiry that asks for dates and group size, so the host can answer availability in one reply.',
+    ],
+    faqs: [{ question: 'What should the homestay enquiry form ask for?', answer: 'Arrival and departure dates, the number of guests and a way to reply are usually enough to check availability and quote accurately.' }],
+    services: ['seo', 'website-design'],
+  },
+  restaurants: {
+    description: 'Restaurant marketing in Chalakudy with current menus, Maps visibility, directions and campaigns for takeaway, dining and reservations.',
+    heading: 'Get people from a menu search to a table',
+    context: 'A family passing through Chalakudy and a local customer ordering takeaway make different decisions. A visitor needs opening hours and a usable map pin. A local customer may care more about the menu and collection time.',
+    actions: [
+      'Publish a mobile-friendly menu with prices, serving hours and separate dine-in and takeaway instructions.',
+      'Keep map directions, parking details and holiday hours accurate on the website and Business Profile.',
+      'Compare table bookings and takeaway orders separately so that campaigns can be judged by the sales they serve.',
+    ],
+    faqs: [{ question: 'Should a restaurant use a PDF menu?', answer: 'Publish a readable web menu first so phone users can find dishes and prices quickly. Keep a printable menu available if customers use it.' }],
+    services: ['seo', 'social-media-marketing'],
+  },
+  'car-workshops': {
+    description: 'Digital marketing for car workshops in Chalakudy. Organise repair services, urgent calls and scheduled workshop enquiries.',
+    heading: 'Route urgent calls and planned repairs separately',
+    context: 'An urgent roadside problem calls for a phone number and clear coverage. An owner planning a scheduled service can supply more detail and choose an appointment. Give each person the right contact route.',
+    actions: [
+      'List work the team can actually carry out, such as diagnostics, maintenance or body repairs, and publish the hours someone answers urgent calls.',
+      'Ask scheduled customers for vehicle make, model and the problem they noticed. Ask for a callback number before requesting optional photos.',
+      'Use separate campaign groups and reporting for urgent calls and booked workshop jobs.',
+    ],
+    faqs: [{ question: 'Should my workshop advertise towing?', answer: 'Advertise towing only if your team provides it or has an agreed dispatch arrangement. State the operating hours and coverage clearly.' }],
+    services: ['google-ads', 'seo'],
+  },
+  retail: {
+    description: 'Digital marketing for Chalakudy shops covering product discovery, stock enquiries, in-store pickup and local promotions.',
+    heading: 'Show customers what they can buy or collect locally',
+    context: 'A shopper checking whether an item is in stock needs a different path from one browsing a sale. Feature categories, collection instructions and how to check stock before visiting the shop.',
+    actions: [
+      'Build category pages for stock you carry regularly and explain how customers can confirm a specific model or size.',
+      'Post pickup hours and delivery areas. Use dated offers that are removed when the promotion ends.',
+      'Track stock enquiries, directions and completed sales separately. Ask staff to record the source of purchases where practical.',
+    ],
+    faqs: [{ question: 'Do we need a full ecommerce store?', answer: 'A catalogue and stock enquiry flow can work when staff confirm availability or arrange pickup. Add checkout once stock, payment and fulfilment can stay up to date.' }],
+    services: ['website-design', 'meta-ads'],
+  },
+  healthcare: {
+    description: 'Website and local search support for Chalakudy clinics. Publish appointment routes, practitioner details and accessibility information.',
+    heading: 'Make clinic information and appointments easy to find',
+    context: 'Patients looking for a Chalakudy clinic need accurate hours, practitioner credentials, accessibility information and a clear way to book. Keep marketing focused on those practical questions.',
+    actions: [
+      'Create clear navigation for departments, appointment hours, languages spoken and visitor access.',
+      'Use a callback or appointment enquiry with only the contact details needed to respond.',
+      'Keep listings and appointment hours consistent. Review promotional copy with the clinic before publication.',
+    ],
+    faqs: [{ question: 'What should go on a clinic appointment page?', answer: 'List the department, practitioner details, appointment hours and the booking method. Include a clear address and access instructions for first-time visitors.' }],
+    services: ['seo', 'website-design'],
+  },
+  manufacturing: {
+    description: 'B2B digital marketing for Chalakudy manufacturers. Publish capabilities, product specifications and a request-for-quotation workflow.',
+    heading: 'Let buyers qualify a supplier before requesting a quote',
+    context: 'A procurement team needs to check product specifications, materials and delivery constraints. Urja Earthing Solutions in Chalakudy illustrates how a technical catalogue can connect a model number to a relevant enquiry.',
+    actions: [
+      'Create indexable product or capability pages organised by model, material or production process.',
+      'Keep the specification summary on the page and provide downloadable documents where buyers need to share them internally.',
+      'Capture model, quantity and delivery location on quote forms, and measure qualified requests that meet your supply criteria.',
+    ],
+    faqs: [{ question: 'What should a manufacturer collect on a first quote request?', answer: 'Start with the part or product, estimated quantity, delivery location and contact details. Drawings can be requested through your normal approved process.' }],
+    services: ['website-design', 'seo', 'google-ads'],
+  },
+  builders: {
+    description: 'Digital marketing for Chalakudy builders. Publish project evidence, construction scope and site-visit enquiries by service area.',
+    heading: 'Show homeowners the work that matches their brief',
+    context: 'A homeowner comparing builders around Chalakudy wants to see projects with a similar budget, plot or scope. Explain what you deliver before asking someone to schedule a site visit.',
+    actions: [
+      'Create approved project pages that explain the brief, scope and specific work handled by your team.',
+      'Explain what your estimate includes and what depends on drawings, finishes, approvals or site conditions.',
+      'Ask for plot locality, project stage and approximate scope so staff can qualify a consultation.',
+    ],
+    faqs: [{ question: 'Should a builder publish a per-square-foot price?', answer: 'If you publish a starting figure, give it a date and include the assumptions and exclusions. Use a scope-based estimate for a real project.' }],
+    services: ['website-design', 'seo', 'performance-marketing'],
+  },
+  'wedding-services': {
+    description: 'Wedding marketing in Chalakudy for planners and vendors. Turn portfolio views into enquiries with dates, venue and scope attached.',
+    heading: 'Turn a wedding portfolio into an availability enquiry',
+    context: 'A couple comparing wedding vendors near Chalakudy may have a date and venue before they know which package they need. Let them check availability without searching through a long social feed.',
+    actions: [
+      'Group approved work by service, such as planning, décor or photography, with a short explanation of what the team handled.',
+      'Show travel coverage, package inclusions and how far ahead the calendar opens.',
+      'Ask for the event date, venue and services needed so the first reply can confirm fit.',
+    ],
+    faqs: [{ question: 'How should we measure a wedding campaign?', answer: 'Track enquiries with a usable date and venue, consultation bookings and confirmed contracts. Keep those separate from portfolio views.' }],
+    services: ['video-production', 'meta-ads', 'website-design'],
+  },
+  jewellery: {
+    description: 'Digital marketing for Chalakudy jewellers. Build browsable collections and make showroom visits or appointments easier.',
+    heading: 'Help shoppers plan a showroom visit',
+    context: 'A customer comparing jewellery in Chalakudy may want to pick a style online and see it in person. Show how to confirm availability, request an appointment or ask about a custom design.',
+    actions: [
+      'Organise collections by occasion, style and material, with clear photographs and descriptions.',
+      'Explain how current pricing and stock are confirmed, and attach a collection reference to WhatsApp enquiries.',
+      'Track appointments and product enquiries separately from social engagement.',
+    ],
+    faqs: [{ question: 'How can we advertise pieces with prices that change?', answer: 'Show the collection and how customers can request a current quote. Date any advertised offer and explain which products and terms it covers.' }],
+    services: ['branding', 'meta-ads', 'website-design'],
+  },
+  furniture: {
+    description: 'Local SEO and digital marketing for Chalakudy furniture sellers. Show dimensions, materials, delivery and showroom availability.',
+    heading: 'Answer the fit and delivery questions before a visit',
+    context: 'Furniture buyers comparing shops around Chalakudy need to know whether a piece fits their room and can be delivered. Give them a way to check the model without guessing from a photograph.',
+    actions: [
+      'Publish dimensions, material and finish options for frequently sold ranges.',
+      'Explain ready-stock availability, made-to-order lead times and delivery or installation areas.',
+      'Let customers send a model reference, delivery locality and required size when they enquire.',
+    ],
+    faqs: [{ question: 'What belongs on a made-to-order furniture page?', answer: 'Show example configurations, typical materials, how measurements are taken and how the quote handles delivery and installation.' }],
+    services: ['seo', 'website-design', 'meta-ads'],
+  },
+  'training-institutes': {
+    description: 'Digital marketing for Chalakudy training institutes. Publish course details, intake dates and useful admissions enquiries.',
+    heading: 'Help applicants choose a course and an intake',
+    context: 'A student choosing a training programme in Chalakudy is comparing what they will learn, the schedule, the fee and how to get there. A course page should answer those questions before an admissions call.',
+    actions: [
+      'Give each active course a syllabus summary, duration, teaching format, entry requirements and next intake date.',
+      'State what fees include and explain how to request counselling or attend a demo.',
+      'Track valid admissions enquiries, demo attendance and enrolments by course.',
+    ],
+    faqs: [{ question: 'When should we advertise a new batch?', answer: 'Publish confirmed dates and fees early enough for people to compare options. Update campaigns when seats fill or dates move.' }],
+    services: ['google-ads', 'performance-marketing', 'website-design'],
+  },
+  logistics: {
+    description: 'B2B marketing for logistics businesses serving Chalakudy. Explain route coverage, shipment constraints and freight quote requirements.',
+    heading: 'Make a freight quote easier to qualify',
+    context: 'A shipper looking for a logistics provider around Chalakudy needs to know which routes you cover, what cargo you can transport and how quickly you can confirm availability.',
+    actions: [
+      'Describe services by shipment type and publish only the routes and handling capabilities you can support.',
+      'Collect origin, destination, dimensions or weight, pickup date and any handling requirement in the quote request.',
+      'Report enquiries by route and shipment type so campaigns can be judged against your available capacity.',
+    ],
+    faqs: [{ question: 'What details make a freight enquiry useful?', answer: 'Origin, destination, shipment size, pickup window and relevant handling requirements give the team enough context to respond.' }],
+    services: ['google-ads', 'website-design'],
+  },
+  'electrical-services': {
+    description: 'Digital marketing for electrical contractors serving Chalakudy. Clarify service areas, site assessment and commercial quote requests.',
+    heading: 'Separate planned contracting from urgent service calls',
+    context: 'A homeowner seeking a repair and a business planning electrical work have different timelines. Make it clear what the team handles and how callers can arrange a visit.',
+    actions: [
+      'List residential and commercial services by scope, with licence or qualification details where relevant and verified.',
+      'Publish service hours and areas separately from the process for larger project enquiries and site assessments.',
+      'Ask for property type, locality and a brief description of the work. Group calls and project quote requests separately in reports.',
+    ],
+    faqs: [{ question: 'Should I use one contact page for every electrical service?', answer: 'A shared contact page can work if visitors can choose urgent service or a project quote and see the relevant hours and response process.' }],
+    services: ['seo', 'google-ads', 'website-design'],
+  },
+};
+
+export const chalakudyIndustrySlugs = Object.keys(industries);
+export const getLocalIndustry = (place, industry) =>
+  place?.slug === 'chalakudy' && industry ? industries[industry.slug] : undefined;

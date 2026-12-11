@@ -10,6 +10,7 @@ import KeralaMap from './KeralaMap.astro';
 import { getFaqs } from '../lib/site.mjs';
 import { places, industries, getRelatedPlaces, priorityPlaces, servicePlaceSlugs, officeDistanceKm, combinationKeys } from '../lib/catalog.mjs';
 import { localNotes } from '../lib/local.mjs';
+import { chalakudyIndustrySlugs, getLocalIndustry } from '../lib/chalakudy-industries.mjs';
 import { services, servicePath } from '../lib/services.mjs';
 const { place, industry, noindex = false, canonical } = Astro.props;
 const area = place ? `${place.name}${place.type === 'district' ? ' district' : ''}` : 'Kerala';
@@ -18,14 +19,16 @@ const placeServices = place && !industry && servicePlaceSlugs.has(place.slug) ? 
 const localNote = place ? localNotes[place.slug] : undefined;
 const isHome = !place && !industry;
 const industryName = industry?.name.toLowerCase();
+const localIndustry = getLocalIndustry(place, industry);
 const market = place && place.type !== 'district' ? `${area}, ${place.district} district` : area;
 const introDescription = industry?.description || localNote?.description;
-const heroDescription = industry
+const heroDescription = localIndustry?.description ?? (industry
   ? `Reach the people looking for ${industryName} in ${market} with a mix of local SEO, performance marketing and pages that make the next step clear.`
   : place
     ? `AdSquirrel helps businesses in ${market} get found and turn interest into enquiries through local SEO, Google Ads, Meta ads, content and websites.`
-    : 'A little strategy. A lot of possibility. We bring together creativity, search and performance to help your business grow beyond the ordinary.';
-const localIndustries = (localNote?.industries || []).map(slug => industries.find(i => i.slug === slug)).filter(Boolean).map(item => ({ industry: item, href: combinationKeys.has(`${place.slug}/${item.slug}`) ? `/locations/${place.slug}/${item.slug}/` : `/industries/${item.slug}/` }));
+    : 'A little strategy. A lot of possibility. We bring together creativity, search and performance to help your business grow beyond the ordinary.');
+const localIndustrySlugs = place?.slug === 'chalakudy' ? chalakudyIndustrySlugs : (localNote?.industries || []);
+const localIndustries = localIndustrySlugs.filter(slug => slug !== industry?.slug).map(slug => industries.find(i => i.slug === slug)).filter(Boolean).map(item => ({ industry: item, href: combinationKeys.has(`${place.slug}/${item.slug}`) ? `/locations/${place.slug}/${item.slug}/` : `/industries/${item.slug}/` }));
 const officeKm = place ? officeDistanceKm(place) : undefined;
 const placeFacts = place ? [
   place.taluk && place.type !== 'taluk' && `It falls in ${place.taluk} taluk.`,
@@ -37,7 +40,7 @@ const selectedIndustries = ['healthcare', 'real-estate', 'hospitality', 'educati
 const featuredIndustries = selectedIndustries.map(slug => industries.find(i => i.slug === slug)).filter(Boolean);
 const industryLinks = featuredIndustries.length >= 4 ? featuredIndustries : industries.slice(0, 6);
 const featuredPlaces = place ? relatedPlaces : priorityPlaces;
-const localWork = place ? caseStudies.filter((study) => study.places.includes(place.slug)) : [];
+const localWork = place && (!localIndustry || industry.slug === 'manufacturing') ? caseStudies.filter((study) => study.places.includes(place.slug)) : [];
 const cards = [
   {slug:'seo',icon:'search',title:'Search & answer visibility',text:'Show up where decisions begin. Technical SEO, local search and clear, useful answers for people and AI search.',tags:'SEO · LOCAL SEO · AEO',color:'lavender'},
   {slug:'performance-marketing',icon:'chart',title:'Performance marketing',text:'Test Google and Meta campaigns, track calls and enquiries, and shift spend toward the ads that bring in qualified leads.',tags:'GOOGLE ADS · META ADS',color:'peach'},
@@ -61,10 +64,25 @@ const cards = [
       </form>
       <p id="intent-status" class="form-status" role="status" aria-live="polite"></p>
     </section>
-    <section class="intro-section section-shell" id="about">
+    {localIndustry ? <section class="place-context section-shell" id="about">
+      <div>
+        <span class="eyebrow">MARKETING PLAN</span>
+        <h2>{localIndustry.heading}</h2>
+        <p>{localIndustry.context}</p>
+        {localIndustry.source && <a class="inline-link" href={localIndustry.source.href}>{localIndustry.source.label} <Icon size={16} /></a>}
+        <a class="inline-link" href="/locations/chalakudy/">Explore all Chalakudy services <Icon size={16} /></a>
+      </div>
+      <div class="place-brief" id="services">
+        <h3>What we’d work on first</h3>
+        <ol>{localIndustry.actions.map(action => <li>{action}</li>)}</ol>
+        <h3>Relevant services in Chalakudy</h3>
+        <div class="place-chips">{services.filter(service => localIndustry.services.includes(service.slug)).map(service => <a href={servicePath(service, place)}>{service.title}</a>)}</div>
+      </div>
+    </section> : <section class="intro-section section-shell" id="about">
       <span class="eyebrow section-label"><span class="mini-line"></span> THE RIGHT KIND OF DIFFERENT</span>
       <div><h2 data-industry-heading>{industry ? `Digital marketing for ${industry.name.toLowerCase()} businesses.` : <>Good businesses<br />deserve to be <span class="serif-word">found.</span></>}</h2><p data-industry-description>{introDescription || 'You know your business. We know how to get the right people to notice it. From the first search to the next enquiry, we connect the dots between your brand and your next customer.'}</p><a href="#contact" class="inline-link">Find your next move <Icon size={18}/></a></div>
-    </section>
+    </section>}
+    {!localIndustry && <>
     <section id="services" class="services-section section-shell">
       <div class="section-heading"><div><span class="eyebrow">WHAT WE DO</span><h2>Small details.<br />Bigger <span class="serif-word">impact.</span></h2></div><p>One connected approach. From getting discovered<br class="desktop-break" /> to becoming someone’s first choice.</p></div>
       <div class="services-grid">{cards.map(card => <a class={`service-card ${card.color}`} href={servicePath(card, servicePlaceSlugs.has(place?.slug) ? place : undefined)}><div class="card-top"><Icon name={card.icon} size={30}/></div><div><h3>{card.title}</h3><p>{card.text}</p></div><div class="card-bottom"><span>{card.tags}</span><span class="circle-arrow"><Icon size={18}/></span></div></a>)}</div>
@@ -74,6 +92,7 @@ const cards = [
     {(!localNote || industry) && <section class="industry-section section-shell" id="industries"><div class="section-heading"><div><span class="eyebrow">WHO WE HELP</span><h2>Your world.<br />Our <span class="serif-word">next brief.</span></h2></div><p>A neighbourhood favourite or an ambitious new name.<br />We start with what makes your business yours.</p></div><div class="industry-links">{industryLinks.map((item,i) => <a href={`/industries/${item.slug}/`}><span class="industry-index">0{i+1}</span><h3>{item.name}</h3><Icon size={22}/></a>)}</div><a class="inline-link" href="/industries/">Find your industry <Icon size={18}/></a>{industry && <div class="context-panel"><span class="eyebrow">A PLAN FOR YOUR BUSINESS</span><h3>{industry.name}: start with your customer’s next decision.</h3><p>{industry.audience}</p><ul>{industry.services.map(service => <li><Icon name="check" size={16}/>{service}</li>)}</ul></div>}</section>}
     <section class="local-section section-shell" id="locations"><KeralaMap /><div class="local-copy"><span class="eyebrow">CLOSE TO HOME. OPEN TO POSSIBILITY.</span><h2>From your street<br />to their <span class="serif-word">screen.</span></h2><p>{place ? `Looking for a digital marketing agency serving ${place.name}? Our team works from Kalamassery, supporting businesses across ${place.district} district through remote collaboration and planned meetings.` : 'Our priority service areas start with Kodungallur, Irinjalakuda, North Paravur and Cherai. We also work with businesses across Kerala from our Kalamassery office.'}</p><div class="place-chips">{featuredPlaces.map(item => <a href={`/locations/${item.slug}/`}>{item.name}<span>↗</span></a>)}</div><a class="inline-link" href="/locations/">Explore every listed location <Icon size={18}/></a><p class="local-disclosure">Listed locations represent the areas we serve.</p></div></section>
     {place && <section class="place-context section-shell"><div><span class="eyebrow">YOUR LOCATION, IN CONTEXT</span><h2>Marketing that starts<br />with <span class="serif-word">{place.name}.</span></h2><p>{place.name} is listed in our sourced Kerala directory as a {place.type.replaceAll('_',' ')}{place.type !== 'district' ? ` in ${place.district} district` : ''}.  {placeFacts} {industry ? `For ${industryName} in ${area}, start with what customers need to compare before they enquire.` : `For businesses in ${area}, we start with how customers look for your services and the areas you can realistically serve.`}</p>{localNote && <><h3>What {place.name} is known for</h3><p>{localNote.about}</p><h3>What the local economy runs on</h3><p>{localNote.economy}</p><h3>What it means for marketing</h3><p>{localNote.marketing}</p></>}{place.aliases?.length > 0 && <p class="place-aliases">Also recorded as: {place.aliases.join(' · ')}.</p>}<a class="inline-link" href="/data-sources/">About our location data <Icon size={16}/></a></div><div class="place-brief">{localNote && <><span class="eyebrow">KEY MOMENTS IN {place.name.toUpperCase()}</span><ul class="service-list">{localNote.seasons.map(season => <li><Icon name="check" size={16}/>{season}</li>)}</ul><h3>Businesses we help in {place.name}</h3><div class="place-chips">{localIndustries.map(({ industry, href }) => <a href={href}>{industry.name}<span>↗</span></a>)}</div></>}{!localNote && <><span class="eyebrow">YOUR LOCAL MARKETING STARTING POINT</span><ol><li><strong>Make your service area clear.</strong> Publish accurate business details, opening hours and the areas you can realistically serve.</li><li><strong>Answer the next question.</strong> Explain your services, process and enquiry options in the languages your customers use.</li><li><strong>Measure real enquiries.</strong> Connect calls, messages and form submissions to the campaigns that brought them.</li></ol></>}{placeServices.length > 0 && <><h3>Services in {place.name}</h3><div class="place-chips">{placeServices.map(service=><a href={servicePath(service, place)}>{service.title}<span>↗</span></a>)}</div></>}{relatedPlaces.length > 0 && <><h3>Explore more of {place.district}</h3><div class="place-chips">{relatedPlaces.map(item=><a href={`/locations/${item.slug}/`}>{item.name}<span>↗</span></a>)}</div></>}</div></section>}
+    </>}
     {isHome && <section class="testimonial-section section-shell" id="work"><div class="section-heading"><div><span class="eyebrow">SELECTED WORK</span><h2>Client <span class="serif-word">case studies.</span></h2></div><a class="inline-link" href="/work/">Explore our work <Icon size={18}/></a></div><WorkCards /></section>}
     {localWork.length > 0 && <section class="section-shell service-section"><div class="context-panel"><h3>Work in {place.name}</h3><div class="place-chips">{localWork.map((study) => <a href={caseStudyPath(study)}>{study.client} case study</a>)}</div></div></section>}
     <section class="faq-section section-shell" id="faq"><div><span class="eyebrow">A FEW ANSWERS</span><h2>Glad you <span class="serif-word">asked.</span></h2><p>Good partnerships start with clear expectations.</p></div><div class="faq-items">{faqs.map((faq,i) => <details name="faq"><summary>{faq.question || faq[0]}<span class="faq-plus">+</span></summary><p>{faq.answer || faq[1]}</p></details>)}</div></section>

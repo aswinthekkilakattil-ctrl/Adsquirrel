@@ -212,6 +212,22 @@ try {
     assert.ok((await evaluate(`document.querySelector('link[rel=canonical]').href`)).endsWith('/locations/kochi/restaurants/'));
   });
 
+  await check('Chalakudy links to its sector pages and serves tailored content', async () => {
+    await viewport(390, 844);
+    const chalakudyPaths = catalog.combinations.filter(({ place }) => place === 'chalakudy')
+      .map(({ industry }) => `/locations/chalakudy/${industry}/`);
+    assert.equal(chalakudyPaths.length, 14);
+    await navigate('/locations/chalakudy/', '/locations/chalakudy/');
+    const links = await evaluate("Array.from(document.querySelectorAll('main a[href^=\"/locations/chalakudy/\"]'), link => link.pathname)");
+    for (const path of chalakudyPaths) assert.ok(links.includes(path), `Chalakudy hub is missing ${path}`);
+    await navigate('/?location=chalakudy&industry=manufacturing', '/locations/chalakudy/manufacturing/');
+    assert.ok(await evaluate("document.querySelector('#about h2').textContent.includes('qualify a supplier')"));
+    assert.ok(await evaluate("document.querySelectorAll('#services a').length >= 2"));
+    assert.ok(await evaluate("document.querySelector('main a[href=\"/work/urja-earthing-solutions/\"]') !== null"));
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= 391'));
+    await viewport(1440, 900);
+  });
+
   await check('Non-generated combination personalizes base location and preserves its canonical', async () => {
     const pair = catalog.places.map((place) => ({ place, industry: catalog.industries.find((industry) => !catalog.combinations.some((combo) => combo.place === place.slug && combo.industry === industry.slug)) })).find((pair) => pair.industry);
     assert.ok(pair, 'No non-generated combination available for this test.');
