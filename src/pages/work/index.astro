@@ -1,0 +1,16 @@
+---
+import SiteLayout from '../../components/SiteLayout.astro';
+import LandingHero from '../../components/LandingHero.astro';
+import WorkCards from '../../components/WorkCards.astro';
+---
+<SiteLayout title="Website and SEO case studies | AdSquirrel" description="Explore AdSquirrel’s work for MockApp.in, Urja Earthing Solutions and KeralaDeco Contracting.">
+  <main id="main">
+    <LandingHero eyebrow="Selected work">
+      <Fragment slot="title">Websites, search and <span class="hero-place">client work.</span></Fragment>
+      <p class="hero-description">See how three businesses help customers find the information they need and take the next step.</p>
+    </LandingHero>
+    <section class="directory-page directory-content" aria-label="Client case studies">
+      <WorkCards />
+    </section>
+  </main>
+</SiteLayout>

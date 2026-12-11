@@ -1,6 +1,6 @@
 type Place = {name:string;slug:string;district:string;type?:string;aliases?:string[];latitude?:number;longitude?:number};
 type Industry = {name:string;slug:string;description:string;audience:string;services:string[]};
-type Catalog = {places:Place[];industries:Industry[];combinations:{place:string;industry:string}[];allCombinations?:boolean};
+type Catalog = {priorityPlaceSlugs:string[];places:Place[];industries:Industry[];combinations:{place:string;industry:string}[];allCombinations?:boolean};
 const menu = document.querySelector<HTMLButtonElement>('.menu-toggle');
 const nav = document.querySelector<HTMLElement>('#main-navigation');
 function closeMenu(){menu?.setAttribute('aria-expanded','false');menu?.setAttribute('aria-label','Open navigation');if(nav)nav.dataset.open='false';}
@@ -27,7 +27,7 @@ function findIndustry(catalog:Catalog,value:string){const key=normalize(value);i
     ||(key.length>=3?catalog.industries.find(i=>names(i).some(n=>n.split(' ').some(word=>word.startsWith(key)||singular(word).startsWith(singular(key))))):undefined)
     ||(key.length>=4?catalog.industries.find(i=>names(i).some(n=>n.includes(key))):undefined)}
 let populated=false;
-function fillLocationSuggestions(catalog:Catalog){const locations=document.querySelector<HTMLDataListElement>('#location-options');if(!locations)return;const term=normalize(locationInput?.value||'');const matches=term?catalog.places.filter(p=>normalize(label(p)).includes(term)||p.aliases?.some(a=>normalize(a).includes(term))):catalog.places.filter(p=>['kochi','kalamassery','thiruvananthapuram','kozhikode','thrissur','kollam','kannur'].includes(p.slug));const fragment=document.createDocumentFragment();matches.slice(0,60).forEach(p=>{const option=document.createElement('option');option.value=label(p);fragment.append(option)});locations.replaceChildren(fragment);}
+function fillLocationSuggestions(catalog:Catalog){const locations=document.querySelector<HTMLDataListElement>('#location-options');if(!locations)return;const term=normalize(locationInput?.value||'');const matches=term?catalog.places.filter(p=>normalize(label(p)).includes(term)||p.aliases?.some(a=>normalize(a).includes(term))):catalog.priorityPlaceSlugs.map(slug=>catalog.places.find(place=>place.slug===slug)).filter((place): place is Place=>Boolean(place));const fragment=document.createDocumentFragment();matches.slice(0,60).forEach(p=>{const option=document.createElement('option');option.value=label(p);fragment.append(option)});locations.replaceChildren(fragment);}
 async function populate(){
   try{const catalog=await getCatalog();fillLocationSuggestions(catalog);if(populated)return catalog;
     const categories=document.querySelector<HTMLDataListElement>('#industry-options');

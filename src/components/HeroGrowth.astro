@@ -1,5 +1,5 @@
 <figure class="hero-growth" aria-label="Strategy, creativity and momentum: room for your business to grow.">
-  <svg class="growth-illustration" viewBox="0 0 500 440" fill="none" aria-hidden="true">
+  <svg class="growth-illustration" viewBox="0 0 500 390" fill="none" aria-hidden="true">
     <!-- An open field, three rising forms, and one connected path. -->
     <circle cx="265" cy="220" r="184" stroke="#ded9e5" />
     <circle cx="265" cy="220" r="141" stroke="#e5e0e9" stroke-dasharray="2 7" />
@@ -19,26 +19,27 @@
     </g>
     <circle cx="80" cy="213" r="4" fill="#7650d5" />
     <circle cx="431" cy="90" r="4" fill="#d6f47a" />
-    <g fill="#645c6b" font-family="Manrope, Arial, sans-serif" font-size="9" letter-spacing="1.3">
-      <text x="137" y="410" text-anchor="middle">STRATEGY</text>
-      <text x="248" y="410" text-anchor="middle">CREATIVITY</text>
-      <text x="356" y="410" text-anchor="middle">MOMENTUM</text>
-    </g>
   </svg>
+  <figcaption><span>Strategy</span><span>Creativity</span><span>Momentum</span></figcaption>
 </figure>
 
 <style>
   .hero-growth { width: 100%; max-width: 510px; justify-self: end; min-width: 0; }
-  .growth-heading { display: flex; align-items: center; justify-content: space-between; color: #776982; padding-inline: 18px; }
-  .growth-heading .eyebrow { font-size: 8px; letter-spacing: 1.7px; }
-  .growth-heading > span:last-child { font-size: 23px; line-height: 1; }
+  figcaption {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .4em clamp(.65rem, 2vw, 2rem);
+    padding-block: .5em 1em;
+    font-size: var(--text-small);
+    color: #645c6b;
+    text-transform: uppercase;
+  }
   .growth-illustration { display: block; width: 100%; height: auto; margin-top: 6px; }
   @media (max-width: 1000px) {
     .hero-growth { max-width: 450px; justify-self: center; }
   }
   @media (max-width: 600px) {
     .hero-growth { max-width: 380px; }
-    .growth-heading { padding-inline: 10px; }
-    .growth-heading .eyebrow { font-size: 7px; }
   }
 </style>

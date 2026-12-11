@@ -1,5 +1,6 @@
 ---
 import SiteLayout from '../../components/SiteLayout.astro';
+import LandingHero from '../../components/LandingHero.astro';
 import Icon from '../../components/Icon.astro';
 import { SITE, getStructuredData } from '../../lib/site.mjs';
 import { guides, guidePath } from '../../lib/guides.mjs';
@@ -23,11 +24,14 @@ const related = guides.filter((item) => item.slug !== guide.slug).slice(0, 3);
 const formatDate = (date) => new Date(`${date}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
 ---
 <SiteLayout title={title} description={guide.description} canonical={canonical} schema={schema}>
-  <main id="main" class="prose-page guide-page">
+  <main id="main">
+    <LandingHero eyebrow="Kerala guide">
+      <Fragment slot="title">{guide.title}</Fragment>
+      <p class="hero-description">{guide.description}</p>
+    </LandingHero>
+    <div class="prose-page guide-page directory-content">
     <nav class="service-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / <span>{guide.title}</span></nav>
     <article>
-      <p class="eyebrow">KERALA GUIDE</p>
-      <h1>{guide.title}</h1>
       <p class="guide-meta">By the AdSquirrel team · Updated <time datetime={guide.dateModified}>{formatDate(guide.dateModified)}</time></p>
       <div class="guide-answer"><strong>Short answer</strong><p>{guide.answer}</p></div>
       {guide.sections.map((section) => (
@@ -51,5 +55,6 @@ const formatDate = (date) => new Date(`${date}T00:00:00+05:30`).toLocaleDateStri
       <ul>{related.map((item) => <li><a href={guidePath(item)}>{item.title}</a></li>)}</ul>
       <a class="inline-link" href="/guides/">All guides <Icon size={16} /></a>
     </section>
+    </div>
   </main>
 </SiteLayout>

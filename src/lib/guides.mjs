@@ -91,13 +91,14 @@ export const guides = [
   },
   {
     slug: 'agency-vs-freelancer-vs-in-house',
-    title: 'Agency, freelancer or in-house marketer in Kerala?',
-    description: 'Should a Kerala business hire a digital marketing agency, a freelancer or an in-house marketer? Skills, cost structure, continuity and control compared.',
-    datePublished: '2026-11-04', dateModified: '2026-11-04', services: ['social-media-marketing', 'creative-agency'],
+    title: 'Digital marketing agency or digital marketer in Kerala?',
+    description: 'Compare agencies, freelance digital marketers and in-house hires in Kerala. Find the best fit for your budget, scope and reporting needs.',
+    datePublished: '2026-11-04', dateModified: '2026-12-11', services: ['performance-marketing', 'social-media-marketing', 'creative-agency'],
     answer: 'A freelancer suits a single, well-defined task such as running one ad account or editing reels. An in-house marketer suits businesses that need someone on site every day and can provide training and tools. An agency suits businesses that need several skills at once, such as strategy, design, video, ads and SEO, without hiring a team. Many growing Kerala businesses combine an in-house coordinator with an agency.',
     sections: [
       { heading: 'Comparison', table: { head: ['', 'Freelancer', 'In-house marketer', 'Agency'], rows: [['Range of skills', 'Usually one or two specialisms', 'One person’s skills, plus training', 'Strategy, design, video, ads, SEO and web in one team'], ['Cost structure', 'Per task or monthly', 'Salary, tools, training and management time', 'Retainer or project fee'], ['Availability', 'Shared with other clients', 'Full time, on site', 'Shared team with agreed response times'], ['Continuity', 'Depends on one person', 'Risk when the person leaves', 'Team cover for leave and turnover'], ['Local knowledge', 'Varies', 'Knows your business best', 'Knows many local markets and platforms']] } },
       { heading: 'Questions to decide', list: ['How many different skills do you need every month?', 'Who will approve content and reply to enquiries quickly?', 'Do you need someone physically present for daily photos and stories?', 'Who will own the ad accounts, pages and website logins?', 'How will results be measured and reported?'] },
+      { heading: 'How to choose the best digital marketing agency for your business', paragraphs: ['Give each agency the same brief: your service area, the customers you want, the enquiries or sales you can handle and your available budget. Ask to see a report for comparable work and have them explain how they judged lead quality.'], list: ['Ask who will manage the account and who will create the ads, pages and content.', 'Compare management fees, media spend and production costs as separate line items.', 'Agree who owns the accounts and assets, how often you review results and how handover works.'] },
       { heading: 'A practical hybrid', paragraphs: ['A common setup is an in-house person who captures daily content, replies to messages and coordinates, while an agency handles strategy, design, ad campaigns, SEO and reporting. It keeps knowledge in the business and expertise on tap.'] },
     ],
     faqs: [

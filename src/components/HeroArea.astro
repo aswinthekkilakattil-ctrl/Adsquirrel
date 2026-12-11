@@ -1,0 +1,4 @@
+---
+const { area, localize = false } = Astro.props;
+---
+<span class="hero-place" data-location-name={localize ? '' : undefined}>{area}<svg viewBox="0 0 400 17" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11C90 1 265 1 397 8M40 15C140 7 285 5 355 13" /></svg></span>

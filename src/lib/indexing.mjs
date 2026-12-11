@@ -3,14 +3,14 @@
 // excluded pages are served noindex,follow. Both are left out of the sitemap. The rules target what
 // search engines treat as low value: tiny settlements, housing colonies, mile markers, landmark or
 // institution names and duplicate names within one district.
-const indexedTypes = new Set(['district', 'taluk', 'city', 'town', 'census-town', 'suburb', 'village', 'quarter', 'locality']);
+const indexedTypes = new Set(['district', 'taluk', 'city', 'town', 'census-town', 'suburb', 'village', 'quarter', 'locality', 'island']);
 const genericName = /\b(colony|colonies|veedu|veed|harijan|laksham\w*|lakshyam?|settlement|quarters|flats?|apartments?|tharavad|tribal|micha ?bhoomi|cent|sc|st|no)\b|^\d|\b\d+(st|nd|rd|th)?\s*(mile|km)\b|\bmile\b/i;
 const landmarkName = /^(check ?post|bridge|(college|high ?school|school|hospital|church|temple|mosque|masjid|market|bus ?stand|stadium|railway station|panchayat|village office|post office|library|vayanasala|reading room|bank|police station)( junction| jn\.?| road| stop)?)$/i;
 // Small OSM areas named after an institution rather than a settlement.
 const institutionName = /\b(hospital|board|office|bank|school|college|church|temple|masjid|mosque|bridge|stadium|station|depot|factory|company|ltd|keltron|kseb|bus stand|estate)\b/i;
 const smallTypes = new Set(['locality', 'quarter', 'neighbourhood']);
 // District pages are titled "<name> district", so they never compete with the town of the same name.
-const tier = { city: 0, town: 1, 'census-town': 2, suburb: 3, village: 4, taluk: 5, quarter: 6, locality: 7, neighbourhood: 8, hamlet: 9, 'isolated-dwelling': 10, farm: 10, 'city-block': 10, colony: 10 };
+const tier = { city: 0, town: 1, 'census-town': 2, suburb: 3, village: 4, taluk: 5, quarter: 6, locality: 7, island: 7, neighbourhood: 8, hamlet: 9, 'isolated-dwelling': 10, farm: 10, 'city-block': 10, colony: 10 };
 const official = (place) => /lgdirectory/.test(place.source || '') ? 0 : 1;
 const nameKey = (place) => `${place.district}|${place.name.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
 const better = (a, b) => tier[a.type] < tier[b.type] || (tier[a.type] === tier[b.type] && official(a) < official(b));

@@ -1,4 +1,4 @@
-import places from '../../data/places.json';
+import { places } from '../../lib/catalog.mjs';
 export const prerender = true;
 export function GET() {
   return new Response(JSON.stringify({

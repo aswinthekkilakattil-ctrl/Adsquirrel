@@ -1,0 +1,54 @@
+---
+import SiteLayout from '../../components/SiteLayout.astro';
+import LandingHero from '../../components/LandingHero.astro';
+import ContactSection from '../../components/ContactSection.astro';
+import Icon from '../../components/Icon.astro';
+import { caseStudies, caseStudiesUpdated, caseStudyPath } from '../../lib/case-studies.mjs';
+import { placesBySlug } from '../../lib/catalog.mjs';
+import { servicesBySlug, servicePath } from '../../lib/services.mjs';
+import { SITE, getStructuredData } from '../../lib/site.mjs';
+
+export function getStaticPaths() {
+  return caseStudies.map((study) => ({ params: { study: study.slug }, props: { study } }));
+}
+const { study } = Astro.props;
+const title = `${study.client} case study | AdSquirrel`;
+const path = caseStudyPath(study);
+const canonical = `${SITE.url}${path}`;
+const schema = getStructuredData({ path, title, description: study.description });
+schema['@graph'] = schema['@graph'].filter((node) => node['@type'] !== 'Service');
+schema['@graph'].push({
+  '@type': 'Article',
+  headline: `${study.client} case study`,
+  description: study.description,
+  mainEntityOfPage: { '@id': `${canonical}#webpage` },
+  author: { '@id': `${SITE.url}/#organization` },
+  publisher: { '@id': `${SITE.url}/#organization` },
+  datePublished: caseStudiesUpdated,
+});
+---
+<SiteLayout {title} description={study.description} {canonical} {schema}>
+  <main id="main">
+    <LandingHero eyebrow={study.sector}>
+      <Fragment slot="title"><span class="hero-place">{study.client}</span> case study</Fragment>
+      <p class="hero-description">{study.description}</p>
+      <a class="inline-link" href="/work/">All case studies <Icon size={18}/></a>
+    </LandingHero>
+    <article class="prose-page directory-content">
+      <h2>{study.title}</h2>
+      <p>{study.goal}</p>
+      <h2>Project work</h2>
+      <ul>{study.work.map((item) => <li>{item}</li>)}</ul>
+      <h2>What the project delivered</h2>
+      <p>{study.outcome}</p>
+      <h2>Explore the project</h2>
+      <ul>{study.sources.map(({ label, href }) => <li><a {href}>{label}</a></li>)}</ul>
+      <h2>Related services and areas</h2>
+      <div class="place-chips">
+        {study.services.map((slug) => <a href={servicePath(servicesBySlug.get(slug))}>{servicesBySlug.get(slug).title}</a>)}
+        {study.places.map((slug) => <a href={`/locations/${slug}/`}>{placesBySlug.get(slug).name}</a>)}
+      </div>
+    </article>
+    <ContactSection />
+  </main>
+</SiteLayout>

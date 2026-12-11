@@ -5,11 +5,14 @@ import { guides, guidePath } from './guides.mjs';
 import { classifyPlaces } from './indexing.mjs';
 import { CONTENT_UPDATED } from './site.mjs';
 import { localNotes } from './local.mjs';
+import { priorityPlaceSlugs, vypin } from './priority-places.mjs';
+import { caseStudies, caseStudiesUpdated, caseStudyPath } from './case-studies.mjs';
 
-export const places = placesData;
+export const places = [...placesData, vypin];
 export const industries = industryData;
 export const districts = places.filter((place) => place.type === 'district');
 export const placesBySlug = new Map(places.map((place) => [place.slug, place]));
+export const priorityPlaces = priorityPlaceSlugs.map((slug) => placesBySlug.get(slug));
 export const industriesBySlug = new Map(industries.map((industry) => [industry.slug, industry]));
 const { indexable: indexablePlaceSlugs, canonicalOf } = classifyPlaces(places, new Set(Object.keys(localNotes)));
 export const isIndexablePlace = (place) => indexablePlaceSlugs.has(place.slug);
@@ -37,7 +40,7 @@ export const directoryPaths = districts.flatMap((district) => Array.from({ lengt
 // Service pages cover the districts, cities, towns and suburbs of Thrissur and Ernakulam.
 const serviceDistricts = ['Thrissur', 'Ernakulam'];
 const serviceTypes = ['district', 'city', 'town', 'suburb'];
-export const servicePlaces = indexablePlaces.filter((place) => serviceDistricts.includes(place.district) && (serviceTypes.includes(place.type) || place.slug === 'thrissur'));
+export const servicePlaces = indexablePlaces.filter((place) => serviceDistricts.includes(place.district) && (serviceTypes.includes(place.type) || place.slug === 'thrissur' || priorityPlaceSlugs.includes(place.slug)));
 export const servicePlaceSlugs = new Set(servicePlaces.map((place) => place.slug));
 export const servicePagePaths = [servicePath(), ...services.flatMap((service) => [servicePath(service), ...servicePlaces.map((place) => servicePath(service, place))])];
 const office = placesBySlug.get('kalamassery');
@@ -74,6 +77,7 @@ const placeLastmod = (place) => [CONTENT_UPDATED.locations, place.sourceSnapshot
 export const sitemapEntries = [
   ...['/', '/about/', '/locations/', '/industries/', '/data-sources/', '/privacy/'].map((path) => ({ path, lastmod: CONTENT_UPDATED.site })),
   ...servicePagePaths.map((path) => ({ path, lastmod: CONTENT_UPDATED.services })),
+  ...[caseStudyPath(), ...caseStudies.map(caseStudyPath)].map((path) => ({ path, lastmod: caseStudiesUpdated })),
   { path: guidePath(), lastmod: guides.map((guide) => guide.dateModified).sort().at(-1) },
   ...guides.map((guide) => ({ path: guidePath(guide), lastmod: guide.dateModified })),
   ...directoryPaths.map((path) => ({ path, lastmod: CONTENT_UPDATED.locations })),

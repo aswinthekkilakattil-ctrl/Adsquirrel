@@ -4,6 +4,32 @@
 // Batches 1–13 (all 325 places in the priority list) and batches 14–15 (50 more Thrissur and Ernakulam places); the queue is in docs/local-content-priority.md. Each entry: description
 // (search snippet), about, economy, marketing, seasons, industries (slugs from industries.json) and faqs.
 export const localNotes = {
+  vypin: {
+    description: 'Digital marketing for Vypin Island businesses. Reach customers across Cherai, Njarakkal and Puthuvype with local SEO, paid ads and enquiry-focused websites.',
+    about: 'Vypin, also called Vypeen, is an island in Ernakulam district. Its coastline includes Cherai, Kuzhuppilly and Puthuvype, with Munambam at the northern end.',
+    economy: 'Visitors looking for beach stays and waterfront food have different needs from residents looking for shops, repairs or services close to home.',
+    marketing: 'Give each business one clear location page with a map pin, directions and the areas it serves. For accommodation, include the nearest beach, arrival instructions and a direct booking link.',
+    seasons: ['Plan hotel and homestay campaigns around holiday booking windows.', 'Refresh access and opening details before monsoon travel.', 'Separate weekend visitor offers from everyday resident promotions.'],
+    industries: ['hotels', 'restaurants', 'retail'],
+    faqs: [
+      { question: 'Do you work with businesses across Vypin Island?', answer: 'Yes. We support businesses across Vypin, including Cherai, Njarakkal and Puthuvype, from our Kalamassery office.' },
+      { question: 'Should my website use Vypin or Vypeen?', answer: 'Use the spelling your business uses publicly and mention the alternate once where it helps with directions or search.' },
+      { question: 'How should a Vypin homestay advertise?', answer: 'Start with accurate rates or booking instructions, photographs and arrival details. Separate campaigns for people already searching for a stay from campaigns introducing the property.' },
+    ],
+  },
+  moonupeedika: {
+    description: 'Local SEO, websites and digital advertising for businesses in Moonupeedika, Thrissur. Help nearby customers find directions, call or enquire.',
+    about: 'Moonupeedika is listed in the Thrissur place directory. Customers may include it in searches alongside nearby Perinjanam and Mathilakam.',
+    economy: 'A retailer, a repair service and a business that delivers to neighbouring towns need different coverage and different ways to take enquiries.',
+    marketing: 'Use Malayalam and English where customers use both. Include a map pin and a clear pickup or delivery area, and measure store-direction requests separately from calls and enquiries.',
+    seasons: ['Publish shop hours before Onam promotions.', 'Update service and delivery hours during holiday closures.', 'Plan seasonal offers around stock availability and response times.'],
+    industries: ['retail', 'repair-services', 'restaurants'],
+    faqs: [
+      { question: 'Can I advertise in Moonupeedika and the nearby towns?', answer: 'Yes. Start with the areas you can actually serve, and report on enquiries by area before expanding the budget.' },
+      { question: 'Can I use WhatsApp for local enquiries?', answer: 'Yes. Put the WhatsApp number near the service details and use an opening message that tells staff what the customer is asking about.' },
+      { question: 'Does a shop in Moonupeedika need its own website?', answer: 'A maintained Business Profile can cover hours and directions. A website helps when customers need a catalogue, service comparisons or a way to request a detailed quote.' },
+    ],
+  },
   thiruvananthapuram: {
     description: 'Digital marketing in Thiruvananthapuram (Trivandrum) for Technopark IT firms, hospitals, coaching centres and tourism. SEO, Meta and Google ads from AdSquirrel.',
     about: 'Thiruvananthapuram is Kerala’s capital, home to the state government, Technopark and some of the state’s largest hospitals and educational institutions. Kovalam and Varkala bring a steady flow of tourists.',

@@ -1,0 +1,13 @@
+---
+import HeroGrowth from './HeroGrowth.astro';
+import '../styles/hero-art.css';
+const { eyebrow } = Astro.props;
+---
+<section class="hero hero--flow" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    {eyebrow && <div class="eyebrow hero-eyebrow">{eyebrow}</div>}
+    <h1 id="hero-title"><slot name="title" /></h1>
+    <slot />
+  </div>
+  <HeroGrowth />
+</section>

@@ -4,6 +4,31 @@ import { SITE, getStructuredData } from './site.mjs';
 // Templates take the place name (p) and its district (d).
 export const services = [
   {
+    slug: 'performance-marketing', name: 'Performance marketing', title: 'Performance marketing agency', short: 'Paid media, lead generation & conversion tracking',
+    description: 'Google and Meta campaigns, landing page testing and reporting on which ads bring in qualified enquiries or sales.',
+    ml: 'പെർഫോമൻസ് മാർക്കറ്റിംഗ്',
+    alsoCalled: ['paid media management', 'lead generation campaigns', 'conversion tracking'],
+    lead: (area) => `Performance marketing for businesses in ${area}. We plan Google and Meta campaigns around what you want to measure, such as qualified enquiries, bookings or sales, and use those results to guide what to test next.`,
+    includes: [
+      'Google and Meta ad planning based on customer intent and service area',
+      'Creative and landing page tests with defined conversion goals',
+      'Tracking for calls, forms and WhatsApp clicks',
+      'Reporting on spend, cost per enquiry and lead quality',
+    ],
+    steps: [
+      'Agree what counts as a qualified lead or sale and set a budget for testing',
+      'Set up tracking and test offers, ads and landing pages',
+      'Review lead quality with your team before reallocating spend',
+    ],
+    cost: 'You pay your ad budget directly to the platforms. Our proposal lists management, creative and any landing page work separately.',
+    industries: ['real-estate', 'education', 'ecommerce', 'hotels', 'healthcare', 'retail'],
+    faqs: (area) => [
+      { question: `What does a performance marketer do for businesses in ${area}?`, answer: 'A performance marketer sets measurable goals, tests ads and landing pages, checks which enquiries turn into opportunities and adjusts spend based on the results.' },
+      { question: 'How do you measure lead quality?', answer: 'We agree on criteria such as service fit, location and readiness to buy. Your team can share which leads met those criteria so we can compare qualified leads by campaign.' },
+      { question: 'Should I start with Google Ads or Meta ads?', answer: 'Start with Google when customers are already searching for your service. Consider Meta when you need to demonstrate your offer or reach people earlier in the buying journey. Your budget and conversion data guide the choice.' },
+    ],
+  },
+  {
     slug: 'meta-ads', name: 'Meta ads', title: 'Meta ads agency', short: 'Facebook & Instagram ads',
     ml: 'ഫേസ്ബുക്ക്, ഇൻസ്റ്റഗ്രാം പരസ്യങ്ങൾ',
     alsoCalled: ['Facebook ads', 'Instagram ads', 'Facebook and Instagram advertising', 'Meta advertising', 'Instagram promotion', 'Facebook marketing', 'paid social'],

@@ -23,7 +23,7 @@ export const SITE = {
 
 // Date the page templates last changed in a way that matters to readers. Update when content changes;
 // sitemaps report these as <lastmod>, and search engines ignore lastmod values that change without reason.
-export const CONTENT_UPDATED = { site: '2026-11-04', locations: '2026-11-04', services: '2026-11-04' };
+export const CONTENT_UPDATED = { site: '2026-12-11', locations: '2026-12-11', services: '2026-12-11' };
 
 export const services = [
   { id: 'seo', number: '01', name: 'SEO & answer engine optimization', title: 'SEO & AEO', description: 'Technical foundations, helpful content and clear answers that make your business easier to discover in search and AI-assisted answers.', items: ['Technical SEO', 'Local search', 'Answer-led content'] },
@@ -50,7 +50,7 @@ export function getPageMeta({ place, industry, path } = {}) {
   const localDescription = place && !industry ? localNotes[place.slug]?.description : undefined;
   const description = localDescription || (industry
     ?`${industry.description} AdSquirrel supports ${industry.name.toLowerCase()} businesses${place ? ` in ${place.name}` : ' across Kerala'} with SEO, paid advertising, content and websites.`
-    : `Digital marketing for businesses in ${place?.name || 'Kerala'}. Discover SEO, AEO, performance marketing, branding and websites from AdSquirrel.`);
+    : `AdSquirrel helps businesses in ${place?.name || 'Kerala'} get found and turn interest into enquiries through local SEO, performance marketing, branding and websites.`);
   return { title, description, canonical: `${SITE.url}${path || pagePath({ place, industry })}` };
 }
 
@@ -63,8 +63,12 @@ export function getFaqs({ place, industry } = {}) {
     { question: 'Can you guarantee first place on Google or an AI recommendation?', answer: 'No. Search engines and AI systems control their own results. We focus on sound technical foundations, useful content, accurate business information and measurable improvements, without promising a particular ranking or citation.' },
     { question: 'How much does digital marketing cost?', answer: 'The scope depends on your objectives, channels, content needs and advertising budget. Send us a short brief and we will discuss deliverables and a tailored proposal. Advertising spend and agency fees are explained separately.' },
   ];
-  // Towns with local content lead with their own questions and keep only the office and ranking answers.
-  return local.length ? [...local, general[1], general[3]] : general;
+  const area = place ? (place.type === 'district' ? `${place.name} district` : place.name) : 'Kerala';
+  const hiring = {
+    question: `How do I choose the best digital marketing agency for my business in ${area}?`,
+    answer: `Compare experience with businesses like yours, who will do the work, what the fee covers and how results will be reported. An independent digital marketer can suit a focused brief. An agency can cover campaigns, SEO, creative and your website when the work spans several channels.`,
+  };
+  return local.length ? [...local, hiring, general[1], general[3]] : [...general, hiring];
 }
 
 export function getOrganization() {

@@ -85,10 +85,14 @@ try {
     await check(`No horizontal overflow at ${width}px`, async () => {
       await viewport(width, height);
       await navigate('/', '/');
-      await until('Array.from(document.images).every(image => image.complete)', 'Images did not finish loading.');
+      await until(`Array.from(document.images).every(image => {
+        const rect = image.getBoundingClientRect();
+        const visible = rect.width && rect.height && rect.bottom > 0 && rect.top < innerHeight;
+        return !visible || (image.complete && image.naturalWidth > 0);
+      })`, 'Visible images did not finish loading.');
       const result = await evaluate(`({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth, offenders: Array.from(document.querySelectorAll('body *')).filter(el => { const rect=el.getBoundingClientRect();return rect.width>0 && (rect.right>innerWidth+1 || rect.left < -1) && getComputedStyle(el).position!=='fixed'; }).slice(0,8).map(el=>({tag:el.tagName,class:el.className,left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right})) })`);
       report.viewports.push(result);
-      assert.ok(result.scrollWidth <= result.width + 1, JSON.stringify(result));
+      assert.ok(result.scrollWidth <= width + 1, JSON.stringify(result));
       if (width === 390 || width === 1440) {
         const filename = width === 390 ? 'mobile.png' : 'desktop.png';
         const screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
@@ -98,6 +102,50 @@ try {
       return `${result.scrollWidth}px document at ${result.width}px viewport`;
     });
   }
+
+  await check('Body copy, form controls and labels stay readable across breakpoints', async () => {
+    for (const width of [320, 768, 1024, 1440]) {
+      await viewport(width, 900);
+      await navigate('/', '/');
+      for (const [selector, minRem] of [
+        ['.hero-description, .service-card p, .faq-items summary, .contact-form input, .input-with-icon input', 1],
+        ['.eyebrow, .card-bottom > span:first-child, .contact-form label, .form-hint, .footer-bottom', 0.875],
+      ]) {
+        const readable = await evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(selector)}))
+          .every(el => parseFloat(getComputedStyle(el).fontSize) >= ${minRem} * parseFloat(getComputedStyle(document.documentElement).fontSize))`);
+        assert.ok(readable, `Undersized text at ${width}px for ${selector}`);
+      }
+    }
+  });
+
+  await check('Priority places lead the homepage and location directory in order', async () => {
+    await viewport(390, 844);
+    await navigate('/', '/');
+    const expected = catalog.priorityPlaceSlugs;
+    assert.equal(expected[0], 'kodungallur-thrissur');
+    assert.equal(expected.at(-2), 'kalamassery');
+    assert.equal(new Set(expected).size, expected.length);
+    const linkSlugs = (selector) => evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(selector)}), link => link.pathname.split('/')[2])`);
+    assert.deepEqual(await linkSlugs('#locations .place-chips a'), expected);
+    await evaluate("document.querySelector('#location-input').focus()");
+    await until("document.querySelector('#location-options option')?.value.startsWith('Kodungallur')", 'Priority suggestions did not load.');
+    await navigate('/locations/', '/locations/');
+    assert.deepEqual(await linkSlugs('section[aria-labelledby="priority-areas"] .place-chips a'), expected);
+    await navigate('/locations/vypin/', '/locations/vypin/');
+    assert.ok(await evaluate("document.querySelector('h1').textContent.includes('Vypin')"));
+  });
+
+  await check('The work directory links to all three case studies', async () => {
+    await viewport(390, 844);
+    await navigate('/work/', '/work/');
+    const paths = await evaluate("Array.from(document.querySelectorAll('main .directory-card'), link => link.pathname)");
+    assert.deepEqual(paths, ['/work/mockapp/', '/work/urja-earthing-solutions/', '/work/keraladeco-contracting/']);
+    for (const path of paths) {
+      await navigate(path, path);
+      assert.ok(await evaluate("document.querySelector('h1').textContent.includes('case study')"));
+      assert.ok(await evaluate("document.documentElement.scrollWidth <= 391"));
+    }
+  });
 
   await check('Mobile navigation opens, closes and supports Escape', async () => {
     await viewport(390, 844); await navigate('/', '/');

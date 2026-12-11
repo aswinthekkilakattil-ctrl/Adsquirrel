@@ -1,4 +1,5 @@
 ---
+import LandingHero from '../../../../components/LandingHero.astro';
 import SiteLayout from '../../../../components/SiteLayout.astro';
 import { places, districts } from '../../../../lib/catalog.mjs';
 import { SITE } from '../../../../lib/site.mjs';
@@ -12,12 +13,17 @@ export function getStaticPaths() {
 const { district, entries, page, pageCount, total } = Astro.props;
 ---
 <SiteLayout title={`Places in ${district.name} — page ${page} | AdSquirrel`} description={`Explore digital marketing services for ${total} places in ${district.name} district, Kerala. Place directory page ${page} of ${pageCount}.`} canonical={`${SITE.url}/locations/district/${district.slug}/${page}/`}>
-  <main id="main" class="directory-page">
-    <div class="directory-intro"><p class="eyebrow"><a href="/locations/">KERALA LOCATIONS</a> / {district.name.toUpperCase()}</p><h1>Grow in<br /><em>{district.name}.</em></h1><p>Find your locality, or explore our <a href={`/locations/${district.slug}/`}>digital marketing approach for {district.name}</a>.</p></div>
+  <main id="main">
+    <LandingHero eyebrow={district.name + " district directory"}>
+      <Fragment slot="title">Find your locality in <span class="hero-place">{district.name}</span><span class="heading-dot">.</span></Fragment>
+      <p class="hero-description">Find your locality, or explore our <a href={`/locations/${district.slug}/`}>digital marketing approach for {district.name}</a>.</p>
+    </LandingHero>
+    <div class="directory-page directory-content">
     <form class="directory-search" role="search"><label for="place-search">Filter this page</label><input type="search" id="place-search" placeholder="Search the places on this page" autocomplete="off" /><p id="place-search-status" aria-live="polite">Page {page} of {pageCount} · {total.toLocaleString('en-IN')} places in this district</p></form>
     <div class="directory-grid">{entries.map((place) => <a class="directory-card" data-place-name={`${place.name} ${(place.aliases || []).join(' ')}`.toLowerCase()} href={`/locations/${place.slug}/`}><span>{place.name}</span><small>{place.type}</small><span aria-hidden="true">↗</span></a>)}</div>
     <nav class="directory-pagination" aria-label="Directory pages">{page > 1 && <a href={`/locations/district/${district.slug}/${page - 1}/`} rel="prev">← Previous</a>}<span>Page {page} of {pageCount}</span>{page < pageCount && <a href={`/locations/district/${district.slug}/${page + 1}/`} rel="next">Next →</a>}</nav>
     <p class="directory-note">These are service areas, not additional offices. <a href="/data-sources/">Read about our place data.</a></p>
+    </div>
   </main>
 </SiteLayout>
 <script>

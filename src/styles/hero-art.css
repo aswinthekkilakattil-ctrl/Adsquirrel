@@ -12,11 +12,13 @@
 }
 .hero--flow .hero-copy { min-width: 0; }
 .hero--flow .hero-eyebrow {
-  font-size: clamp(14px, 1.2vw, 18px);
+  font-size: clamp(var(--text-small), 1.2vw, var(--text-lead));
   margin-bottom: 18px;
 }
 .hero--flow h1 { max-width: 780px; overflow-wrap: anywhere; }
-.hero--flow .hero-description { max-width: 425px; }
+.hero--flow .hero-description { max-width: 32rem; }
+.hero--flow .hero-description a { text-decoration: underline; text-underline-offset: .2em; }
+.directory-content { padding-top: 24px; }
 @media (min-width: 1600px) {
   .hero.hero--flow { padding-block: 56px 40px; }
 }

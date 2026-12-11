@@ -42,9 +42,9 @@ const searchConsoleToken = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
         <span>ad<span class="wordmark-light">squirrel</span><span class="brand-dot">.</span></span>
       </a>
       <nav id="main-navigation" aria-label="Main navigation">
-        <a href="/services/">What we do</a><a href="/industries/">Who we help</a><a href="/locations/">Where we work</a><a href="/guides/">Guides</a><a href="/about/">About</a>
+        <a href="/services/">What we do</a><a href="/industries/">Who we help</a><a href="/locations/">Where we work</a><a href="/guides/">Guides</a><a href="/work/">Work</a><a href="/about/">About</a>
       </nav>
-      <a class="header-cta" href={Astro.url.pathname.startsWith('/locations/') && place || Astro.url.pathname.startsWith('/industries/') && industry || /^\/services\/.+|^\/about\/$/.test(Astro.url.pathname) || Astro.url.pathname === '/' ? '#contact' : '/#contact'}>Let’s talk <Icon size={17} /></a>
+      <a class="header-cta" href={Astro.url.pathname.startsWith('/locations/') && place || Astro.url.pathname.startsWith('/industries/') && industry || /^\/(?:services|work)\/.+|^\/about\/$/.test(Astro.url.pathname) || Astro.url.pathname === '/' ? '#contact' : '/#contact'}>Let’s talk <Icon size={17} /></a>
       <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span></button>
     </header>
     <slot />

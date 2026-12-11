@@ -4,7 +4,9 @@
   "trailingSlash": true,
   "redirects": [
     { "source": "/advertising-company-kerala", "destination": "/", "permanent": true },
-    { "source": "/advertising-agency-kochi", "destination": "/locations/kochi/", "permanent": true }
+    { "source": "/advertising-company-kerala/", "destination": "/", "permanent": true },
+    { "source": "/advertising-agency-kochi", "destination": "/locations/kochi/", "permanent": true },
+    { "source": "/advertising-agency-kochi/", "destination": "/locations/kochi/", "permanent": true }
   ],
   "headers": [
     { "source": "/_astro/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
