@@ -33,7 +33,8 @@ const formatDate = (date) => new Date(`${date}T00:00:00+05:30`).toLocaleDateStri
     <nav class="service-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / <span>{guide.title}</span></nav>
     <article>
       <p class="guide-meta">By the AdSquirrel team · Updated <time datetime={guide.dateModified}>{formatDate(guide.dateModified)}</time></p>
-      <div class="guide-answer"><strong>Short answer</strong><p>{guide.answer}</p></div>
+      <div class="guide-answer"><strong>{guide.introLabel ?? 'Short answer'}</strong><p>{guide.answer}</p></div>
+      {guide.introLabel && <p><a href="/work/">Explore AdSquirrel’s client case studies</a></p>}
       {guide.sections.map((section) => (
         <section>
           <h2>{section.heading}</h2>

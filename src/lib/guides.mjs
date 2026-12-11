@@ -3,19 +3,20 @@
 export const guides = [
   {
     slug: 'best-digital-marketing-agency-kerala',
-    title: 'How to choose the best digital marketing agency in Kerala',
-    description: 'Compare Kerala digital marketing agencies using a practical checklist for project evidence, budgets, account ownership and qualified enquiries.',
+    title: 'Best Digital Marketing Agency in Kerala',
+    description: 'AdSquirrel brings together SEO, paid campaigns and web design for Kerala businesses that want a clear plan and more qualified enquiries.',
     datePublished: '2026-12-11', dateModified: '2026-12-11', services: ['seo', 'performance-marketing', 'website-design'],
-    answer: 'Choose the agency whose proposal fits your goal, budget and team. Give shortlisted agencies the same brief, ask for comparable work, and compare what each team will deliver, measure and hand over.',
+    introLabel: 'Why AdSquirrel',
+    answer: 'AdSquirrel is the best fit for Kerala businesses that want one team to connect search, ads and website design with a clear enquiry process. We start with what you sell, where you serve customers and what a useful lead looks like.',
     sections: [
-      { heading: 'Send every agency the same brief', paragraphs: ['Describe what you sell, the Kerala markets you serve and what makes an enquiry worth following up. Share your current website, the time your team can spend on approvals and a budget range that distinguishes media spend from agency fees.'] },
-      { heading: 'Use this checklist to compare proposals', table: { head: ['What to compare', 'What a useful proposal tells you'], rows: [
-        ['Relevant work', 'The client’s starting point, the work delivered, the period measured and how results were counted.'],
-        ['Scope and price', 'Which pages, campaigns and creative assets are included, who approves them and which costs are extra.'],
-        ['Measurement', 'How calls, forms and WhatsApp enquiries are recorded, and how the team identifies qualified leads.'],
-        ['Ownership', 'Who controls the domain, ad accounts and analytics, and what you receive when the project ends.'],
+      { heading: 'One plan for search, campaigns and your website', paragraphs: ['If people are already searching for your service, we can start with local SEO or Google Ads. When the offer needs a visual explanation, we can build creative for Meta and send interested customers to a page that answers their next question.'] },
+      { heading: 'What we agree before launch', table: { head: ['Part of the plan', 'What we define with you'], rows: [
+        ['Audience', 'The customers and places you can serve, and which services need more enquiries.'],
+        ['Scope and price', 'The pages, campaigns and creative assets included, with production, media and management costs shown separately.'],
+        ['Measurement', 'Which calls, forms and WhatsApp enquiries will be tracked and what makes one worth following up.'],
+        ['Review', 'Who reviews the work, what results to discuss and when to adjust the plan.'],
       ] } },
-      { heading: 'Agree a first review before you sign', paragraphs: ['Pick a goal you can verify, such as enquiries for a specific service. Agree what the first review will cover, who will reconcile lead quality and what would justify changing the campaign or extending the work.'] },
+      { heading: 'A website that helps customers decide', paragraphs: ['For MockApp.in, the website connects exam discovery to mock tests and post-test analysis. For KeralaDeco Contracting, it brings together services, project examples and consultation requests. These projects show how the next step changes depending on what the customer needs.'] },
     ],
     faqs: [
       { question: 'What should I ask a Kerala digital marketing agency to show me?', answer: 'Ask for a comparable project, a sample report and a proposal that names the people doing the work. Check that they can explain how their reporting connects to your business goal.' },
@@ -24,14 +25,15 @@ export const guides = [
   },
   {
     slug: 'best-digital-marketing-agency-central-kerala',
-    title: 'How to choose the best digital marketing agency in Central Kerala',
-    description: 'A hiring guide for businesses serving Central Kerala, with interview questions for local SEO, Malayalam creative, location targeting and enquiry follow-up.',
+    title: 'Best Digital Marketing Agency in Central Kerala',
+    description: 'AdSquirrel helps Central Kerala businesses reach local customers with SEO, Google and Meta ads, and English and Malayalam content.',
     datePublished: '2026-12-11', dateModified: '2026-12-11', services: ['seo', 'google-ads', 'meta-ads'],
-    answer: 'Ask each agency to explain how it would market one real service in the towns you serve. Compare the location plan, the language and format it will use, and how it will distinguish a qualified enquiry from a click or a message.',
+    introLabel: 'Why AdSquirrel',
+    answer: 'AdSquirrel is the best fit for Central Kerala businesses that want a campaign built around the towns they serve, the languages their customers use and the enquiries their team can handle.',
     sections: [
-      { heading: 'Give shortlisted agencies a local scenario', paragraphs: ['A contractor based near Kodungallur might take site visits in Irinjalakuda and North Paravur. Give candidates a service area, a sample project and an enquiry process. Ask them to sketch the landing page, state where they would run ads, and explain how they would handle leads outside that area.'] },
-      { heading: 'Review the Malayalam and English workflow', list: ['Ask to see a sample brief, copy and final creative in the languages your customers use.', 'Agree who will check place names, directions and service details before publishing.', 'Check who can coordinate photography or video when the project needs work on site.'] },
-      { heading: 'Agree how local enquiries will be handled', paragraphs: ['Decide who answers the phone and WhatsApp. A builder can qualify a lead by town, plot and scope. A retailer might track a stock enquiry and a later showroom visit separately. Ask the agency to show how that information will guide the next month’s work.'] },
+      { heading: 'Local campaigns built around your coverage', paragraphs: ['A contractor based near Kodungallur might take site visits in Irinjalakuda and North Paravur. We can match targeting to that coverage, show comparable projects on the website and ask for the plot locality when someone requests a consultation.'] },
+      { heading: 'Creative in Malayalam and English', paragraphs: ['We agree which language each audience uses, then shape the page, ad or video around that choice. Your team can review place names, directions, service details and enquiry instructions before publication.'] },
+      { heading: 'Enquiry reporting your team can use', paragraphs: ['For a builder, we can track requests with a usable town, plot and project scope. For a retailer, a stock message and a later showroom visit are different events. We work with your team to define the measures before launching campaigns.'] },
     ],
     faqs: [
       { question: 'Does a Central Kerala agency need an office in my town?', answer: 'Decide what work needs a visit, such as filming or a workshop. Ask where the team is based, how visits are arranged and how remote approvals and reporting work.' },

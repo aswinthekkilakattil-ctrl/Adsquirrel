@@ -29,9 +29,11 @@ const market = place && place.type !== 'district' ? `${area}, ${place.district} 
 const introDescription = industry?.description || localNote?.description || profile?.intro;
 const heroDescription = localIndustry?.description ?? (industry
   ? `Reach the people looking for ${industryName} in ${market} with a mix of local SEO, performance marketing and pages that make the next step clear.`
-  : place
+  : isKodungallur
+    ? 'AdSquirrel is the best fit for Kodungallur businesses that want local SEO, paid ads and a website that helps customers take the next step.'
+    : place
     ? `AdSquirrel helps businesses in ${market} get found and turn interest into enquiries through local SEO, Google Ads, Meta ads, content and websites.`
-    : 'SEO, Google Ads, Meta ads and websites for businesses in Kodungallur and across Central Kerala. We help customers find you and give them a clear way to enquire.');
+    : 'AdSquirrel is the best fit for Kerala businesses that want one team for SEO, Google Ads, Meta ads and websites. We help customers find you and give them a clear way to enquire.');
 const localIndustrySlugs = place?.slug === 'chalakudy' ? chalakudyIndustrySlugs : (localNote?.industries || profile?.industries || []);
 const localIndustries = localIndustrySlugs.filter(slug => slug !== industry?.slug).map(slug => industries.find(i => i.slug === slug)).filter(Boolean).map(item => ({ industry: item, href: combinationKeys.has(`${place.slug}/${item.slug}`) ? `/locations/${place.slug}/${item.slug}/` : `/industries/${item.slug}/` }));
 const officeKm = place ? officeDistanceKm(place) : undefined;
@@ -113,8 +115,8 @@ const cards = [
           <p>For KeralaDeco Contracting in Kodungallur, we connected local service pages with project examples and a clear route to request a consultation.</p>
           <a class="inline-link" href="/work/keraladeco-contracting/">Read the KeralaDeco case study <Icon size={18} /></a>
           <div class="place-chips">
-            <a href="/guides/best-digital-marketing-agency-kerala/">Choosing an agency in Kerala</a>
-            <a href="/guides/best-digital-marketing-agency-central-kerala/">Hiring in Central Kerala</a>
+            <a href="/guides/best-digital-marketing-agency-kerala/">Why AdSquirrel for Kerala businesses</a>
+            <a href="/guides/best-digital-marketing-agency-central-kerala/">Why AdSquirrel for Central Kerala businesses</a>
           </div>
         </div>
       </section>
