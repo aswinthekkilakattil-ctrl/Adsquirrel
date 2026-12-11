@@ -71,6 +71,7 @@ export function getRelatedPlaces(place, limit = 6) {
 const placeLastmod = (place) => [CONTENT_UPDATED.locations, place.sourceSnapshot].filter(Boolean).sort().at(-1);
 export const sitemapEntries = [
   ...['/', '/about/', '/locations/', '/industries/', '/data-sources/', '/privacy/'].map((path) => ({ path, lastmod: CONTENT_UPDATED.site })),
+  ...['/digital-marketing-agency-keralam/', '/digital-marketing-firm-central-kerala/'].map((path) => ({ path, lastmod: CONTENT_UPDATED.site })),
   ...servicePagePaths.map((path) => ({ path, lastmod: CONTENT_UPDATED.services })),
   ...[caseStudyPath(), ...caseStudies.map(caseStudyPath)].map((path) => ({ path, lastmod: caseStudiesUpdated })),
   { path: guidePath(), lastmod: guides.map((guide) => guide.dateModified).sort().at(-1) },

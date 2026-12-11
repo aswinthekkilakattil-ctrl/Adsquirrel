@@ -2,6 +2,43 @@
 // answers), then explains. Worked figures are labelled as examples, never as market rates or quotes.
 export const guides = [
   {
+    slug: 'best-digital-marketing-agency-kerala',
+    title: 'How to choose the best digital marketing agency in Kerala',
+    description: 'Compare Kerala digital marketing agencies using a practical checklist for project evidence, budgets, account ownership and qualified enquiries.',
+    datePublished: '2026-12-11', dateModified: '2026-12-11', services: ['seo', 'performance-marketing', 'website-design'],
+    answer: 'Choose the agency whose proposal fits your goal, budget and team. Give shortlisted agencies the same brief, ask for comparable work, and compare what each team will deliver, measure and hand over.',
+    sections: [
+      { heading: 'Send every agency the same brief', paragraphs: ['Describe what you sell, the Kerala markets you serve and what makes an enquiry worth following up. Share your current website, the time your team can spend on approvals and a budget range that distinguishes media spend from agency fees.'] },
+      { heading: 'Use this checklist to compare proposals', table: { head: ['What to compare', 'What a useful proposal tells you'], rows: [
+        ['Relevant work', 'The client’s starting point, the work delivered, the period measured and how results were counted.'],
+        ['Scope and price', 'Which pages, campaigns and creative assets are included, who approves them and which costs are extra.'],
+        ['Measurement', 'How calls, forms and WhatsApp enquiries are recorded, and how the team identifies qualified leads.'],
+        ['Ownership', 'Who controls the domain, ad accounts and analytics, and what you receive when the project ends.'],
+      ] } },
+      { heading: 'Agree a first review before you sign', paragraphs: ['Pick a goal you can verify, such as enquiries for a specific service. Agree what the first review will cover, who will reconcile lead quality and what would justify changing the campaign or extending the work.'] },
+    ],
+    faqs: [
+      { question: 'What should I ask a Kerala digital marketing agency to show me?', answer: 'Ask for a comparable project, a sample report and a proposal that names the people doing the work. Check that they can explain how their reporting connects to your business goal.' },
+      { question: 'How do I compare two agency quotes?', answer: 'Compare them against the same brief. Separate agency fees, media, production and ongoing maintenance, then check deliverables and ownership for each quote.' },
+    ],
+  },
+  {
+    slug: 'best-digital-marketing-agency-central-kerala',
+    title: 'How to choose the best digital marketing agency in Central Kerala',
+    description: 'A hiring guide for businesses serving Central Kerala, with interview questions for local SEO, Malayalam creative, location targeting and enquiry follow-up.',
+    datePublished: '2026-12-11', dateModified: '2026-12-11', services: ['seo', 'google-ads', 'meta-ads'],
+    answer: 'Ask each agency to explain how it would market one real service in the towns you serve. Compare the location plan, the language and format it will use, and how it will distinguish a qualified enquiry from a click or a message.',
+    sections: [
+      { heading: 'Give shortlisted agencies a local scenario', paragraphs: ['A contractor based near Kodungallur might take site visits in Irinjalakuda and North Paravur. Give candidates a service area, a sample project and an enquiry process. Ask them to sketch the landing page, state where they would run ads, and explain how they would handle leads outside that area.'] },
+      { heading: 'Review the Malayalam and English workflow', list: ['Ask to see a sample brief, copy and final creative in the languages your customers use.', 'Agree who will check place names, directions and service details before publishing.', 'Check who can coordinate photography or video when the project needs work on site.'] },
+      { heading: 'Agree how local enquiries will be handled', paragraphs: ['Decide who answers the phone and WhatsApp. A builder can qualify a lead by town, plot and scope. A retailer might track a stock enquiry and a later showroom visit separately. Ask the agency to show how that information will guide the next month’s work.'] },
+    ],
+    faqs: [
+      { question: 'Does a Central Kerala agency need an office in my town?', answer: 'Decide what work needs a visit, such as filming or a workshop. Ask where the team is based, how visits are arranged and how remote approvals and reporting work.' },
+      { question: 'How do I compare Google Maps and ad proposals?', answer: 'Maps work should address accurate business listings and the information customers need before visiting. Ad proposals should explain town coverage, budgets, landing pages and how qualified enquiries are counted.' },
+    ],
+  },
+  {
     slug: 'meta-ads-cost-kerala',
     title: 'How much do Meta ads cost in Kerala?',
     description: 'What Facebook and Instagram ads cost for Kerala businesses: ad spend, GST, agency fees, what drives cost per lead, and how to set a first budget.',
