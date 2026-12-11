@@ -1,4 +1,18 @@
 import { SITE, getStructuredData } from './site.mjs';
+import { getPlaceProfile } from './place-profile.mjs';
+
+// Card icon and one-line summary for each service, used in the home-style service grids.
+export const serviceCards = {
+  'performance-marketing': { icon: 'chart', text: 'Google and Meta campaigns judged on qualified enquiries and sales, with budget moved toward the ads that bring them.' },
+  'meta-ads': { icon: 'chart', text: 'Facebook and Instagram campaigns that bring calls, WhatsApp messages and visits from the people around you.' },
+  'google-ads': { icon: 'search', text: 'Search, Maps and YouTube ads that reach people who are already looking for what you sell.' },
+  'social-media-marketing': { icon: 'sparkle', text: 'A consistent Instagram, Facebook and YouTube presence, with content people actually want to watch.' },
+  'creative-agency': { icon: 'sparkle', text: 'Campaign ideas, ad design and copy that make people stop scrolling and remember your name.' },
+  seo: { icon: 'search', text: 'Technical SEO, local search and clear answers that help Google, Maps and AI assistants recommend you.' },
+  branding: { icon: 'sparkle', text: 'A name, logo and identity system that makes your business easy to recognise and trust.' },
+  'video-production': { icon: 'play', text: 'Reels, ad films and shoots planned around how your customers actually watch.' },
+  'website-design': { icon: 'globe', text: 'Fast websites that answer customer questions and turn visits into enquiries.' },
+};
 
 // Each service lists the names people search for it by (alsoCalled), so one page answers every phrasing.
 // Templates take the place name (p) and its district (d).
@@ -194,8 +208,10 @@ export function getServiceMeta(service, place) {
 
 export function getServiceFaqs(service, place) {
   const area = place ? placeLabel(place) : 'Thrissur and Ernakulam';
+  const nearbyFaq = getPlaceProfile(place)?.faqs.find((faq) => faq.question.startsWith('Which nearby areas'));
   return [
     ...service.faqs(area),
+    ...(nearbyFaq ? [nearbyFaq] : []),
     { question: `Do you have an office in ${area}?`, answer: `Our office is at ${SITE.address}. We work with businesses in ${area} through remote collaboration and planned visits; this page describes a service area, not a branch office.` },
   ];
 }

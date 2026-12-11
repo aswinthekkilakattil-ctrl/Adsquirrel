@@ -1,23 +1,18 @@
-import placesData from '../data/places.json' with { type: 'json' };
 import industryData from '../data/industries.json' with { type: 'json' };
 import { services, servicePath } from './services.mjs';
 import { guides, guidePath } from './guides.mjs';
-import { classifyPlaces } from './indexing.mjs';
+import { places, placesBySlug, canonicalOf, isIndexablePlace, indexablePlaces, hasPosition, distanceKm, officeDistanceKm } from './places-core.mjs';
 import { CONTENT_UPDATED } from './site.mjs';
 import { localNotes } from './local.mjs';
-import { priorityPlaceSlugs, vypin } from './priority-places.mjs';
+import { priorityPlaceSlugs } from './priority-places.mjs';
 import { caseStudies, caseStudiesUpdated, caseStudyPath } from './case-studies.mjs';
 import { chalakudyIndustrySlugs } from './chalakudy-industries.mjs';
 
-export const places = [...placesData, vypin];
+export { places, placesBySlug, isIndexablePlace, indexablePlaces, distanceKm, officeDistanceKm };
 export const industries = industryData;
 export const districts = places.filter((place) => place.type === 'district');
-export const placesBySlug = new Map(places.map((place) => [place.slug, place]));
 export const priorityPlaces = priorityPlaceSlugs.map((slug) => placesBySlug.get(slug));
 export const industriesBySlug = new Map(industries.map((industry) => [industry.slug, industry]));
-const { indexable: indexablePlaceSlugs, canonicalOf } = classifyPlaces(places, new Set(Object.keys(localNotes)));
-export const isIndexablePlace = (place) => indexablePlaceSlugs.has(place.slug);
-export const indexablePlaces = places.filter(isIndexablePlace);
 // Robots and canonical settings for a location page that is not offered to search engines.
 export function placeIndexing(place) {
   if (isIndexablePlace(place)) return { noindex: false };
@@ -53,14 +48,6 @@ export const servicePlaceSlugs = new Set(servicePlaces.map((place) => place.slug
 export const servicePagePaths = [servicePath(), ...services.flatMap((service) => [servicePath(service), ...servicePlaces.map((place) => servicePath(service, place))])];
 const office = placesBySlug.get('kalamassery');
 export const officePosition = { latitude: office.latitude, longitude: office.longitude };
-const hasPosition = (place) => Number.isFinite(place?.latitude) && Number.isFinite(place?.longitude);
-export function distanceKm(from, to) {
-  if (!hasPosition(from) || !hasPosition(to)) return undefined;
-  const radians = (degrees) => degrees * Math.PI / 180;
-  const a = Math.sin(radians(to.latitude - from.latitude) / 2) ** 2 + Math.cos(radians(from.latitude)) * Math.cos(radians(to.latitude)) * Math.sin(radians(to.longitude - from.longitude) / 2) ** 2;
-  return 6371 * 2 * Math.asin(Math.sqrt(a));
-}
-export const officeDistanceKm = (place) => distanceKm(office, place);
 export function getNearbyServicePlaces(place, limit = 8) {
   const candidates = servicePlaces.filter((candidate) => candidate.slug !== place.slug && candidate.type !== 'district');
   if (!hasPosition(place)) return candidates.filter((candidate) => candidate.district === place.district).slice(0, limit);

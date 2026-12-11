@@ -1,9 +1,10 @@
 ---
 import Icon from './Icon.astro';
 import { caseStudies, caseStudyPath } from '../lib/case-studies.mjs';
+const { studies = caseStudies } = Astro.props;
 ---
 <div class="directory-grid">
-  {caseStudies.map((study) => (
+  {studies.map((study) => (
     <a class="directory-card" href={caseStudyPath(study)}>
       <span>{study.client}</span>
       <h3>{study.title}</h3>

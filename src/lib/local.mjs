@@ -3,7 +3,9 @@
 // Keep every statement verifiable; when unsure about a fact, leave it out rather than guess.
 // Batches 1–13 (all 325 places in the priority list) and batches 14–15 (50 more Thrissur and Ernakulam places); the queue is in docs/local-content-priority.md. Each entry: description
 // (search snippet), about, economy, marketing, seasons, industries (slugs from industries.json) and faqs.
+import { districtNotes } from './district-notes.mjs';
 export const localNotes = {
+  ...districtNotes,
   vypin: {
     description: 'Digital marketing for Vypin Island businesses. Reach customers across Cherai, Njarakkal and Puthuvype with local SEO, paid ads and enquiry-focused websites.',
     about: 'Vypin, also called Vypeen, is an island in Ernakulam district. Its coastline includes Cherai, Kuzhuppilly and Puthuvype, with Munambam at the northern end.',

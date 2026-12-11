@@ -1,5 +1,7 @@
 import { localNotes } from './local.mjs';
 import { getLocalIndustry } from './chalakudy-industries.mjs';
+import { getPlaceProfile } from './place-profile.mjs';
+import { getPlaybook } from './sector-playbooks.mjs';
 
 const configuredOrigin = import.meta.env?.SITE_URL || process.env.SITE_URL || 'https://www.adsquirrel.in';
 export const SITE = {
@@ -48,7 +50,7 @@ export function getPageMeta({ place, industry, path } = {}) {
     : place ? `Digital marketing agency in ${place.name}, Kerala | AdSquirrel`
     : industry ? `Digital marketing for ${industry.name} businesses | AdSquirrel`
     : 'AdSquirrel — Digital marketing agency in Kerala';
-  const localDescription = industry ? getLocalIndustry(place, industry)?.description : localNotes[place?.slug]?.description;
+  const localDescription = industry ? getLocalIndustry(place, industry)?.description : localNotes[place?.slug]?.description || getPlaceProfile(place)?.description;
   const description = localDescription || (industry
     ?`${industry.description} AdSquirrel supports ${industry.name.toLowerCase()} businesses${place ? ` in ${place.name}` : ' across Kerala'} with SEO, paid advertising, content and websites.`
     : `AdSquirrel helps businesses in ${place?.name || 'Kerala'} get found and turn interest into enquiries through local SEO, performance marketing, branding and websites.`);
@@ -56,7 +58,9 @@ export function getPageMeta({ place, industry, path } = {}) {
 }
 
 export function getFaqs({ place, industry } = {}) {
-  const local = place && !industry ? localNotes[place.slug]?.faqs || [] : [];
+  const profile = place && !industry && !localNotes[place.slug] ? getPlaceProfile(place) : undefined;
+  const local = place && !industry ? localNotes[place.slug]?.faqs || profile?.faqs || [] : [];
+  const playbook = getPlaybook(industry);
   const general = [
     { question: `What does AdSquirrel do${place ? ` for businesses in ${place.name}` : ''}?`, answer: `AdSquirrel helps ${industry ? `${industry.name.toLowerCase()} businesses` : 'businesses'}${place ? ` in ${place.name}` : ' across Kerala'} with search engine optimization, answer engine optimization, paid advertising, social media, branding, websites and video production. We start with your goals and recommend the channels that fit.` },
     { question: 'Where is your office?', answer: 'Our office is at 1st Floor, Kinfra Hi-Tech Park, Kalamassery, Kerala – 683503. We work with businesses across Kerala through remote collaboration and planned meetings. Service-area pages do not indicate additional branch offices.' },
@@ -71,6 +75,8 @@ export function getFaqs({ place, industry } = {}) {
   };
   const industryFaqs = getLocalIndustry(place, industry)?.faqs;
   if (industryFaqs) return [...industryFaqs, general[1], general[4]];
+  if (playbook) return [general[0], general[2], ...playbook.faqs(industry.name.toLowerCase()), general[3], general[4], hiring];
+  if (profile) return [...local, hiring, general[3], general[4]];
   return local.length ? [...local, hiring, general[1], general[3]] : [...general, hiring];
 }
 
