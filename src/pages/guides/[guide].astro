@@ -34,7 +34,7 @@ const formatDate = (date) => new Date(`${date}T00:00:00+05:30`).toLocaleDateStri
     <article>
       <p class="guide-meta">By the AdSquirrel team · Updated <time datetime={guide.dateModified}>{formatDate(guide.dateModified)}</time></p>
       <div class="guide-answer"><strong>{guide.introLabel ?? 'Short answer'}</strong><p>{guide.answer}</p></div>
-      {guide.introLabel && <p><a href="/work/">Explore AdSquirrel’s client case studies</a></p>}
+      {guide.introLabel && <p><a href="/work/">Explore AdSquirrel’s client case studies</a> or start with the <a href="/kerala-digital-marketing-audit/">Kerala digital marketing audit checklist</a>.</p>}
       {guide.sections.map((section) => (
         <section>
           <h2>{section.heading}</h2>

@@ -1,0 +1,56 @@
+---
+import LandingHero from '../components/LandingHero.astro';
+import SiteLayout from '../components/SiteLayout.astro';
+import WorkCards from '../components/WorkCards.astro';
+---
+<SiteLayout
+  title="Digital Marketing Audit for Kerala Businesses | AdSquirrel"
+  description="Audit your Kerala business’s local search, Google and Meta ads, website and enquiry tracking. See what to check and what to bring to an AdSquirrel review."
+>
+  <main id="main">
+    <LandingHero eyebrow="AdSquirrel">
+      <Fragment slot="title">Digital marketing audit for <span class="hero-place">Kerala businesses</span></Fragment>
+      <p class="hero-description">Find where customers get stuck between discovering your business and sending an enquiry. Use our checklist to review local search, ads and your website before deciding what to fix first.</p>
+      <div class="hero-actions">
+        <a class="button button-dark" href="/#contact">Discuss an audit</a>
+        <a class="text-link" href="#audit-checklist">View the checklist</a>
+      </div>
+    </LandingHero>
+
+    <article class="prose-page directory-content">
+      <section aria-labelledby="audit-checklist">
+        <h2 id="audit-checklist">Four checks you can run before spending more</h2>
+        <div class="guide-table">
+          <table>
+            <thead>
+              <tr><th scope="col">Area</th><th scope="col">What to check</th><th scope="col">What to record</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Local search</th><td>Open your Business Profile and your main service page on a phone. Check the phone number, hours, directions and areas served.</td><td>Any differences or information a first-time customer still needs.</td></tr>
+              <tr><th scope="row">Paid campaigns</th><td>Review campaign locations and click through the ad. Check whether the landing page offers the service or price the ad describes.</td><td>Spend, enquiries and any leads your team could serve for the same period.</td></tr>
+              <tr><th scope="row">Website</th><td>Try to send an enquiry from a service page on mobile. Check whether the form, call and WhatsApp options work and lead to the right person.</td><td>The steps you had to take and any missing confirmation or next step.</td></tr>
+              <tr><th scope="row">Enquiry tracking</th><td>Compare ad and website events with the calls, forms and messages your team received.</td><td>Which sources produced sales conversations, plus any leads you cannot attribute.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>Decide which issue to fix first</h2>
+        <p>Start with a working enquiry path. For example, if a contractor in Kodungallur receives campaign clicks but keeps getting leads from towns it cannot serve, check the location targeting, service coverage on the page and the locality field on the enquiry form. If a retailer in Chalakudy gets enquiries about products it carries, make product specifications and the stock enquiry route easy to find before increasing the budget.</p>
+      </section>
+
+      <section>
+        <h2>Bring one service, one target area and recent enquiry data</h2>
+        <p>Share your website or Business Profile, the service you want to grow and the towns you can serve. If you run ads, bring the last 30 days of spend and enquiry totals and a count of the enquiries your team considered qualified. An aggregate summary is enough for an initial conversation.</p>
+        <p>AdSquirrel works from Kalamassery and serves Kerala businesses, with a focus on Thrissur and Ernakulam. We can discuss the findings in English or Malayalam and agree which fixes to prioritize before drawing up a scope and budget.</p>
+        <p>Read about <a href="/guides/digital-marketing-agency-cost-kerala/">what goes into a Kerala marketing budget</a> or see <a href="/guides/best-digital-marketing-agency-kerala/">how AdSquirrel works with Kerala businesses</a>.</p>
+      </section>
+    </article>
+
+    <section class="section-shell testimonial-section" aria-labelledby="audit-work-heading">
+      <div class="section-heading"><h2 id="audit-work-heading">Client case studies</h2></div>
+      <WorkCards />
+    </section>
+  </main>
+</SiteLayout>
