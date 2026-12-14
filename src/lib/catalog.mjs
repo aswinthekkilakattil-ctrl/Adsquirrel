@@ -8,11 +8,13 @@ import { localNotes } from './local.mjs';
 import { priorityPlaceSlugs } from './priority-places.mjs';
 import { caseStudies, caseStudiesUpdated, caseStudyPath } from './case-studies.mjs';
 import { chalakudyIndustrySlugs } from './chalakudy-industries.mjs';
+import { marketingTopics, townMarketingPath, townMarketingRoot, townMarketingUpdated } from './town-marketing.mjs';
 
 export { places, placesBySlug, isIndexablePlace, indexablePlaces, distanceKm, officeDistanceKm };
 export const industries = industryData;
 export const districts = places.filter((place) => place.type === 'district');
 export const priorityPlaces = priorityPlaceSlugs.map((slug) => placesBySlug.get(slug));
+export const townMarketingPages = priorityPlaces.flatMap((place) => marketingTopics.map((topic) => ({ place, topic, path: townMarketingPath(place, topic) })));
 export const industriesBySlug = new Map(industries.map((industry) => [industry.slug, industry]));
 // Robots and canonical settings for a location page that is not offered to search engines.
 export function placeIndexing(place) {
@@ -75,6 +77,7 @@ export const sitemapEntries = [
   ...['/', '/about/', '/locations/', '/industries/', '/data-sources/', '/privacy/'].map((path) => ({ path, lastmod: CONTENT_UPDATED.site })),
   ...['/digital-marketing-agency-keralam/', '/digital-marketing-firm-central-kerala/', '/kerala-digital-marketing-audit/'].map((path) => ({ path, lastmod: CONTENT_UPDATED.site })),
   ...servicePagePaths.map((path) => ({ path, lastmod: kodungallurUpdatedPaths.has(path) ? kodungallurContentUpdated : CONTENT_UPDATED.services })),
+  ...[townMarketingRoot, ...townMarketingPages.map(({ path }) => path)].map((path) => ({ path, lastmod: townMarketingUpdated })),
   ...[caseStudyPath(), ...caseStudies.map(caseStudyPath)].map((path) => ({ path, lastmod: caseStudiesUpdated })),
   { path: guidePath(), lastmod: guides.map((guide) => guide.dateModified).sort().at(-1) },
   ...guides.map((guide) => ({ path: guidePath(guide), lastmod: guide.dateModified })),

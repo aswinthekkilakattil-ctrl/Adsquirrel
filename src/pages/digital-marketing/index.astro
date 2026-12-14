@@ -1,0 +1,38 @@
+---
+import LandingHero from '../../components/LandingHero.astro';
+import SiteLayout from '../../components/SiteLayout.astro';
+import { priorityPlaces } from '../../lib/catalog.mjs';
+import { getStructuredData } from '../../lib/site.mjs';
+import { marketingTopics, townMarketingPath, townMarketingRoot } from '../../lib/town-marketing.mjs';
+
+const title = 'Digital Marketing for Kerala Towns | AdSquirrel';
+const description = 'Explore agency services, AI-assisted marketing and digital marketing services for Kodungallur, Irinjalakuda, North Paravur and other priority towns.';
+const schema = getStructuredData({ path: townMarketingRoot, title, description });
+schema['@graph'] = schema['@graph']
+  .filter((node) => node['@type'] !== 'Service')
+  .map((node) => node['@type'] === 'WebPage' ? { ...node, '@type': 'CollectionPage' } : node);
+---
+<SiteLayout {title} {description} {schema}>
+  <main id="main">
+    <LandingHero eyebrow="AdSquirrel">
+      <Fragment slot="title">Digital marketing for <span class="hero-place">Kerala towns</span><span class="heading-dot">.</span></Fragment>
+      <p class="hero-description">Choose a town to explore agency deliverables, AI-assisted workflows or marketing services for your business.</p>
+      <div class="hero-actions"><a class="button button-dark" href="#towns">Find your town</a></div>
+    </LandingHero>
+    <div class="directory-page directory-content" id="towns">
+      <div class="directory-grid">
+        {priorityPlaces.map((place) => <section class="directory-card">
+          <h2>{place.name}</h2>
+          <ul>
+            {marketingTopics.map((topic) => <li><a href={townMarketingPath(place, topic)}>{topic.label}</a></li>)}
+          </ul>
+        </section>)}
+      </div>
+    </div>
+  </main>
+</SiteLayout>
+
+<style>
+  .directory-card li + li { margin-top: .25rem; }
+  .directory-card li a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; text-decoration: underline; text-underline-offset: .2em; }
+</style>

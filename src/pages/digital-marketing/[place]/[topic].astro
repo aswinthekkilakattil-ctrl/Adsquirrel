@@ -1,0 +1,83 @@
+---
+import SiteLayout from '../../../components/SiteLayout.astro';
+import LandingHero from '../../../components/LandingHero.astro';
+import HeroArea from '../../../components/HeroArea.astro';
+import ContactLinks from '../../../components/ContactLinks.astro';
+import ContactSection from '../../../components/ContactSection.astro';
+import Icon from '../../../components/Icon.astro';
+import { townMarketingPages } from '../../../lib/catalog.mjs';
+import { SITE, getStructuredData } from '../../../lib/site.mjs';
+import { getTownMarketingBrief, marketingTopics, townMarketingPath, townMarketingRoot } from '../../../lib/town-marketing.mjs';
+
+export function getStaticPaths() {
+  return townMarketingPages.map(({ place, topic, path }) => ({
+    params: { place: place.slug, topic: topic.slug },
+    props: { place, topic, path },
+  }));
+}
+
+const { place, topic, path } = Astro.props;
+const area = place.name;
+const heading = `${topic.label} in ${area}`;
+const brandedTitle = `${heading} | AdSquirrel`;
+const title = brandedTitle.length <= 59 ? brandedTitle : heading;
+const description = topic.description(area);
+const canonical = `${SITE.url}${path}`;
+const [briefHeading, scenario, deliverable] = getTownMarketingBrief(place, topic);
+const faqs = topic.faq(area);
+const schema = getStructuredData({ path, title, description });
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Digital marketing by town', path: townMarketingRoot },
+  { name: heading, path },
+];
+const locationPath = `/locations/${place.slug}/`;
+const siblings = marketingTopics.filter((entry) => entry.key !== topic.key);
+schema['@graph'] = schema['@graph'].map((node) => node['@type'] === 'Service' ? {
+  ...node, name: heading, description, serviceType: topic.label,
+  areaServed: { '@type': 'Place', name: area, containedInPlace: { '@type': 'AdministrativeArea', name: `${place.district} district, Kerala` } },
+} : node);
+schema['@graph'].push(
+  { '@type': 'BreadcrumbList', itemListElement: crumbs.map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, name: crumb.name, item: `${SITE.url}${crumb.path}` })) },
+  { '@type': 'FAQPage', mainEntity: faqs.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
+);
+---
+<SiteLayout {title} {description} {canonical} {schema} hasContactForm>
+  <main id="main">
+    <LandingHero eyebrow={topic.eyebrow}>
+      <Fragment slot="title">{`${topic.label} in `}<HeroArea {area} /><span class="heading-dot">.</span></Fragment>
+      <p class="hero-description">{description}</p>
+      <div class="hero-actions"><a class="button button-dark" href="#contact">{topic.cta} <Icon size={18} /></a><ContactLinks /></div>
+    </LandingHero>
+    <nav class="section-shell service-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a> / <a href={townMarketingRoot}>Digital marketing by town</a> / <span aria-current="page">{heading}</span>
+    </nav>
+    <section class="intro-section section-shell town-brief" aria-labelledby="brief-heading">
+      <span class="eyebrow section-label"><span class="mini-line"></span> {area}</span>
+      <div>
+        <h2 id="brief-heading">{briefHeading}</h2>
+        <p>{scenario}</p>
+        <p>{deliverable}</p>
+        {topic.outline.map(([sectionHeading, text]) => <><h3>{sectionHeading}</h3><p>{text}</p></>)}
+        <nav class="place-chips town-links" aria-label="Related marketing pages">
+          {siblings.map((entry) => <a href={townMarketingPath(place, entry)}>{entry.label} in {area}</a>)}
+          <a href={locationPath}>Marketing in {area}</a>
+          {topic.links.map(([href, label]) => <a href={href}>{label}</a>)}
+        </nav>
+      </div>
+    </section>
+    <section class="faq-section section-shell" aria-labelledby="town-faq-heading">
+      <div><h2 id="town-faq-heading">Common questions</h2></div>
+      <div class="faq-items">
+        {faqs.map(({ question, answer }) => <details><summary>{question}<span class="faq-plus">+</span></summary><p>{answer}</p></details>)}
+      </div>
+    </section>
+    <ContactSection />
+  </main>
+</SiteLayout>
+
+<style>
+  .town-brief > div > p { max-width: 68ch; font-size: 1rem; line-height: 1.75; }
+  .town-brief h3 { margin-top: 1.75rem; font-size: 1.25rem; }
+  .town-links a { min-height: 44px; font-size: .875rem; }
+</style>

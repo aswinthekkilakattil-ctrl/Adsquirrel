@@ -18,6 +18,8 @@ import { services, servicePath } from '../lib/services.mjs';
 import { getPlaceProfile } from '../lib/place-profile.mjs';
 import { getPlaybook } from '../lib/sector-playbooks.mjs';
 import { kodungallurSlug } from '../lib/kodungallur-content.mjs';
+import { priorityPlaceSlugs } from '../lib/priority-places.mjs';
+import { marketingTopics, townMarketingPath, townMarketingRoot } from '../lib/town-marketing.mjs';
 const { place, industry, noindex = false, canonical } = Astro.props;
 const area = place ? `${place.name}${place.type === 'district' ? ' district' : ''}` : 'Kerala';
 const relatedPlaces = place ? getRelatedPlaces(place, 8) : [];
@@ -27,6 +29,7 @@ const profile = place ? getPlaceProfile(place) : undefined;
 const playbook = getPlaybook(industry);
 const isHome = !place && !industry;
 const isKodungallur = place?.slug === kodungallurSlug && !industry;
+const showTownMarketing = !industry && place && priorityPlaceSlugs.includes(place.slug);
 const industryName = industry?.name.toLowerCase();
 const localIndustry = getLocalIndustry(place, industry);
 const market = place && place.type !== 'district' ? `${area}, ${place.district} district` : area;
@@ -157,6 +160,10 @@ const cards = [
       <div class="services-grid">{cards.map(card => <a class={`service-card ${card.color}`} href={servicePath(card, servicePlaceSlugs.has(place?.slug) ? place : undefined)}><div class="card-top"><Icon name={card.icon} size={30}/></div><div><h3>{card.title}</h3><p>{card.text}</p></div><div class="card-bottom"><span>{card.tags}</span><span class="circle-arrow"><Icon size={18}/></span></div></a>)}</div>
       <a class="inline-link" href="/services/">Meta ads, Google Ads, SEO and more across Thrissur and Ernakulam <Icon size={18}/></a>
       {isHome && <><LocalServiceLinks placeSlug={kodungallurSlug} /><LocalServiceLinks placeSlug="chalakudy" /><CitySeoLinks /></>}
+      {isHome && <a class="inline-link" href={townMarketingRoot}>Explore digital marketing by town <Icon size={18} /></a>}
+      {showTownMarketing && <nav class="place-chips" aria-label={`Marketing for ${area}`}>
+        {marketingTopics.map((topic) => <a href={townMarketingPath(place, topic)}>{topic.label} in {area}</a>)}
+      </nav>}
     </section>
     <section class="approach-section" id="approach"><div class="section-shell approach-inner"><div class="approach-copy"><span class="eyebrow">OUR APPROACH</span><h2>Less guesswork.<br />More <span class="serif-word">going places.</span></h2><p>Every business has a different starting point. We take the time to understand yours, then build a plan that makes sense for your customers, your market and your ambitions.</p><a class="button button-lime" href="#contact">Find your starting point <Icon size={18}/></a></div><ol class="approach-steps"><li><span>01</span><div><h3>Get curious.</h3><p>Listen first. Understand your business, your customers and what’s getting in the way.</p></div><Icon name="plus" size={18}/></li><li><span>02</span><div><h3>Connect the dots.</h3><p>Bring strategy, creative and the right channels together in one practical plan.</p></div><Icon name="plus" size={18}/></li><li><span>03</span><div><h3>Make the next move.</h3><p>Launch, measure and learn. Keep improving the things that make a difference.</p></div><Icon name="plus" size={18}/></li></ol></div></section>
     {playbook && <section class="place-context section-shell" id="playbook"><div><span class="eyebrow">{playbook.label.toUpperCase()} MARKETING</span><h2>How customers choose<br /><span class="serif-word">{industry.name.toLowerCase()}.</span></h2><p>{playbook.journey}</p><p><strong>What they want to find:</strong> {industry.audience} <strong>What we aim for:</strong> {industry.intent}</p><h3>Channels that tend to work</h3><ul class="service-list">{playbook.channels.map(([name, why]) => <li><Icon name="check" size={16}/><span><strong>{name}.</strong> {why}</span></li>)}</ul></div><div class="place-brief"><span class="eyebrow">WHAT WE MEASURE</span><ul class="service-list">{playbook.measure.map(item => <li><Icon name="check" size={16}/>{item}</li>)}</ul><h3>Mistakes we fix first</h3><ol>{playbook.mistakes.map(item => <li>{item}</li>)}</ol></div></section>}

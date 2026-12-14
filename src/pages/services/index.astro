@@ -5,6 +5,7 @@ import LocalServiceLinks from '../../components/LocalServiceLinks.astro';
 import { priorityPlaces, servicePlaceSlugs } from '../../lib/catalog.mjs';
 import { SITE, getStructuredData } from '../../lib/site.mjs';
 import { services, servicePath } from '../../lib/services.mjs';
+import { townMarketingRoot } from '../../lib/town-marketing.mjs';
 const title = 'Digital marketing services in Thrissur & Ernakulam | AdSquirrel';
 const description = 'Meta ads, Google Ads, social media marketing, SEO, branding, creative, video and websites for businesses across Thrissur and Ernakulam, from AdSquirrel in Kalamassery.';
 const mainTowns = priorityPlaces.filter((place) => servicePlaceSlugs.has(place.slug));
@@ -16,6 +17,10 @@ const mainTowns = priorityPlaces.filter((place) => servicePlaceSlugs.has(place.s
       <p class="hero-description">Explore SEO, performance marketing and website services for businesses in Kodungallur, Irinjalakuda, North Paravur, Cherai and across the two districts.</p>
     </LandingHero>
     <div class="directory-page directory-content">
+    <section class="directory-group">
+      <h2>Digital marketing by town</h2>
+      <p class="directory-note"><a href={townMarketingRoot}>Find agency services, AI digital marketing and digital marketing services in your town.</a></p>
+    </section>
     <section class="directory-group">
       <h2>Marketing services in Chalakudy</h2>
       <LocalServiceLinks placeSlug="chalakudy" />

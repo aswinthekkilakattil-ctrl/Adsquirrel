@@ -136,6 +136,20 @@ try {
     }
   });
 
+  await check('Town marketing directory groups three pages per priority town', async () => {
+    await viewport(360, 800);
+    await navigate('/digital-marketing/', '/digital-marketing/');
+    const topics = ['digital-marketing-agency-services', 'ai-digital-marketing', 'digital-marketing-services'];
+    const expected = catalog.priorityPlaceSlugs.flatMap((place) => topics.map((topic) => `/digital-marketing/${place}/${topic}/`));
+    const links = await evaluate("Array.from(document.querySelectorAll('#towns .directory-card a'), link => link.pathname)");
+    assert.deepEqual(links, expected);
+    const path = '/digital-marketing/north-paravur/digital-marketing-agency-services/';
+    await navigate(path, path);
+    assert.ok(await evaluate("document.querySelector('h1').textContent.includes('Digital marketing agency services in North Paravur')"));
+    assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth + 1"));
+    assert.ok(await evaluate("document.querySelector('.hero a[href^=\"https://wa.me/\"]').getBoundingClientRect().bottom <= innerHeight"));
+  });
+
   await check('Floating contact stays visible and leads to a working form', async () => {
     for (const width of [390, 1440]) {
       await viewport(width, 844);
