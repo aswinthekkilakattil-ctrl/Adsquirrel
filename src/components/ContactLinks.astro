@@ -1,0 +1,13 @@
+---
+import { SITE } from '../lib/site.mjs';
+const phone = SITE.phone.replace(/[^\d+]/g, '');
+---
+<div class="direct-contact" aria-label="Contact AdSquirrel directly" role="group">
+  <a class="button button-lime" href={`tel:${phone}`}>Call us</a>
+  <a class="button button-lime" href={`https://wa.me/${SITE.whatsapp}`}>WhatsApp us</a>
+</div>
+
+<style>
+  .direct-contact { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .direct-contact .button { min-width: 44px; min-height: 44px; padding: .5rem .875rem; font-size: .875rem; }
+</style>

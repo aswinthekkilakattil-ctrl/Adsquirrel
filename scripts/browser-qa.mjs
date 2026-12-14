@@ -254,6 +254,21 @@ try {
     await navigate('/?q=digital%20marketing%20agency%20in%20Kalamassery', '/locations/kalamassery/');
   });
 
+  await check('Home and priority service pages expose mobile call and WhatsApp links', async () => {
+    await viewport(360, 800);
+    for (const path of ['/', '/services/seo/chalakudy/', '/services/creative-agency/chalakudy/', '/services/website-design/chalakudy/']) {
+      await navigate(path);
+      for (const href of ['tel:+919846730362', 'https://wa.me/918301981869']) {
+        assert.equal(await evaluate(`(() => {
+          const link = document.querySelector('.hero a[href="' + ${JSON.stringify(href)} + '"]');
+          if (!link) return false;
+          const { left, right, top, bottom, width, height } = link.getBoundingClientRect();
+          return width >= 44 && height >= 44 && left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight && link.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+        })()`), true, `${href} is not visibly tappable at ${path}`);
+      }
+    }
+  });
+
   await check('Home hero keeps Kerala without looking up the visitor’s location', async () => {
     await navigate('/', '/');
     await evaluate(`sessionStorage.clear()`);
