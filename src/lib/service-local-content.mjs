@@ -1,3 +1,5 @@
+import { citySeoContent } from './city-seo-content.mjs';
+
 const localContent = {
   'seo/chalakudy': {
     heading: 'Get found by customers who can actually visit or book',
@@ -71,5 +73,6 @@ const localContent = {
 };
 
 export function getServiceLocalContent(service, place) {
-  return place && localContent[`${service.slug}/${place.slug}`];
+  if (!place) return;
+  return localContent[`${service.slug}/${place.slug}`] ?? (service.slug === 'seo' ? citySeoContent[place.slug] : undefined);
 }

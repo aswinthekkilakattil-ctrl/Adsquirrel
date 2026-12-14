@@ -200,9 +200,10 @@ export function servicePath(service, place) {
 export function getServiceMeta(service, place) {
   const area = place ? placeLabel(place) : 'Thrissur & Ernakulam';
   const alternates = place ? placeAlternates(place) : [];
+  const localContent = getServiceLocalContent(service, place);
   return {
-    title: `${service.title} in ${area} — ${service.short} | AdSquirrel`,
-    description: `${service.title} for businesses in ${area}${alternates.length ? ` (${alternates[0]})` : ''}, Kerala. ${service.alsoCalled.slice(0, 3).join(', ')} and more, from AdSquirrel in Kalamassery.`,
+    title: localContent?.title ?? `${service.title} in ${area} — ${service.short} | AdSquirrel`,
+    description: localContent?.description ?? `${service.title} for businesses in ${area}${alternates.length ? ` (${alternates[0]})` : ''}, Kerala. ${service.alsoCalled.slice(0, 3).join(', ')} and more, from AdSquirrel in Kalamassery.`,
     canonical: `${SITE.url}${servicePath(service, place)}`,
   };
 }
@@ -224,7 +225,10 @@ export function getServiceStructuredData(service, place) {
   const base = getStructuredData({ path, title: meta.title, description: meta.description });
   const graph = base['@graph'].filter((item) => item['@type'] !== 'Service');
   const organizationId = `${SITE.url}/#organization`;
-  graph.push({ '@type': 'Service', name: `${service.title}${place ? ` in ${placeLabel(place)}` : ''}`, serviceType: service.name, alternateName: service.alsoCalled, description: service.lead(place ? placeLabel(place) : 'Thrissur and Ernakulam', place?.district || 'Kerala'), provider: { '@id': organizationId }, areaServed: place ? { '@type': place.type === 'district' ? 'AdministrativeArea' : 'Place', name: place.name, alternateName: placeAlternates(place), containedInPlace: { '@type': 'AdministrativeArea', name: `${place.district} district, Kerala` } } : [{ '@type': 'AdministrativeArea', name: 'Thrissur district' }, { '@type': 'AdministrativeArea', name: 'Ernakulam district' }], url: meta.canonical });
+  const localContent = getServiceLocalContent(service, place);
+  const name = localContent?.headingLead ? `${localContent.headingLead} ${placeLabel(place)}` : `${service.title}${place ? ` in ${placeLabel(place)}` : ''}`;
+  const description = localContent?.lead ?? service.lead(place ? placeLabel(place) : 'Thrissur and Ernakulam', place?.district || 'Kerala');
+  graph.push({ '@type': 'Service', name, serviceType: service.name, alternateName: service.alsoCalled, description, provider: { '@id': organizationId }, areaServed: place ? { '@type': place.type === 'district' ? 'AdministrativeArea' : 'Place', name: place.name, alternateName: placeAlternates(place), containedInPlace: { '@type': 'AdministrativeArea', name: `${place.district} district, Kerala` } } : [{ '@type': 'AdministrativeArea', name: 'Thrissur district' }, { '@type': 'AdministrativeArea', name: 'Ernakulam district' }], url: meta.canonical });
   graph.push({ '@type': 'FAQPage', mainEntity: getServiceFaqs(service, place).map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) });
   const crumbs = [{ name: 'Home', item: `${SITE.url}/` }, { name: 'Services', item: `${SITE.url}/services/` }, { name: service.title, item: `${SITE.url}${servicePath(service)}` }];
   if (place) crumbs.push({ name: placeLabel(place), item: meta.canonical });
