@@ -119,6 +119,23 @@ export const townMarketingBriefs = {
       'If you run a showroom and sell to people passing through as well as regular customers, review page enquiries by purpose so they reach the right person.',
     ],
   },
+  'aluva-ernakulam': {
+    agency: [
+      'Agree how the agency will qualify supplier enquiries',
+      'An Aluva distributor can brief the agency on the products it stocks, the contractors it sells to and when delivery is possible. Ask who will organise the catalogue, build the quote page and check that campaign enquiries include the dimensions or quantities your sales team needs.',
+      'Agree who updates lead times and hands qualified jobs to sales. Review requests that reached an itemised quote, and record the reasons staff could not fulfil other enquiries.',
+    ],
+    ai: [
+      'Draft customer directions from a checked set of instructions',
+      'An Aluva hotel or local service business can use AI to draft separate arrival messages for customers coming from the railway station, the Metro or by road. Provide the verified address, entrance and pickup arrangements already used by staff.',
+      'Ask the team to check landmarks, hours and route details before publishing each version. Keep guest itineraries, private numbers and booking records out of the drafting tool.',
+    ],
+    services: [
+      'Make quick visits and scheduled bookings easy to tell apart',
+      'An Aluva shop can improve its Maps listing with the correct entrance and collection hours. A training centre can use a mobile page to explain schedules and counselling slots. Give each service its own contact path so customers reach someone who can answer.',
+      'Run search ads for a specific booking or product when the destination page has useful information. Track showroom visits and counselling requests separately to see which work produces the right enquiries.',
+    ],
+  },
   guruvayur: {
     agency: [
       'Build a wedding enquiry process around the booking date',

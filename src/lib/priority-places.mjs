@@ -1,6 +1,6 @@
 export const priorityPlaceSlugs = [
   'kodungallur-thrissur', 'irinjalakuda', 'north-paravur', 'cherai', 'mala',
-  'chalakudy', 'angamaly', 'guruvayur', 'thriprayar', 'perinjanam',
+  'chalakudy', 'angamaly', 'aluva-ernakulam', 'guruvayur', 'thriprayar', 'perinjanam',
   'vadanappally', 'moonupeedika', 'mathilakam', 'moothakunnam', 'wadakkancherry',
   'vypin', 'kakkanad-ernakulam', 'eloor', 'kalamassery', 'edappally',
 ];
