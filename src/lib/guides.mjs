@@ -44,6 +44,8 @@ export const guides = [
     slug: 'meta-ads-cost-kerala',
     title: 'How much do Meta ads cost in Kerala?',
     description: 'What Facebook and Instagram ads cost for Kerala businesses: ad spend, GST, agency fees, what drives cost per lead, and how to set a first budget.',
+    metaTitle: 'Kerala Meta Ads Costs, GST & Budgets | AdSquirrel',
+    metaDescription: 'Plan a Kerala Meta ads budget. See how Facebook and Instagram ad spend, GST and agency fees fit together, and what affects the cost per lead.',
     datePublished: '2026-11-04', dateModified: '2026-11-04', services: ['meta-ads', 'social-media-marketing'],
     answer: 'Meta ads (Facebook and Instagram ads) have no fixed price. You choose a daily or lifetime budget and Meta charges you as your ads are shown, plus GST on Indian accounts. If an agency runs the ads, its management fee is separate from the ad spend. What you actually pay per enquiry depends on your audience, offer, creative and how well your enquiry process converts.',
     sections: [

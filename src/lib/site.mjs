@@ -44,22 +44,41 @@ export function pagePath({ place, industry } = {}) {
   return '/';
 }
 
+const pageMetadata = new Map([
+  ['/', {
+    title: 'Kerala Digital Marketing Agency | AdSquirrel',
+    description: 'Kerala-based digital marketing team for Kodungallur and Central Kerala. Get SEO, Google and Meta ads, web design and enquiry tracking from AdSquirrel.',
+  }],
+  ['/locations/thiruvalla-pathanamthitta/', {
+    title: 'Thiruvalla Digital Marketing & SEO | AdSquirrel',
+    description: 'Digital marketing in Thiruvalla for clinics, schools and retailers. Improve Google Maps visibility and track calls from search and ads.',
+  }],
+  ['/locations/pandalam/', {
+    title: 'Pandalam Digital Marketing & Local SEO | AdSquirrel',
+    description: 'Digital marketing in Pandalam for shops, colleges and pilgrim services. Plan seasonal campaigns with local SEO, Google Ads and Meta ads.',
+  }],
+  ['/locations/kalamassery/', {
+    title: 'Kalamassery Digital Marketing & Ads | AdSquirrel',
+    description: 'Digital marketing in Kalamassery for startups and local businesses. Talk SEO, Google Ads or Meta ads with our team at Kinfra Hi-Tech Park.',
+  }],
+]);
+
 export function getPageMeta({ place, industry, path } = {}) {
   const canonicalPath = path || pagePath({ place, industry });
-  const title = canonicalPath === '/'
-    ? 'Digital Marketing Agency in Kerala | AdSquirrel'
-    : place && industry
+  const canonical = `${SITE.url}${canonicalPath}`;
+  const curated = pageMetadata.get(canonicalPath);
+  if (curated) return { ...curated, canonical };
+
+  const title = place && industry
     ? `Digital marketing for ${industry.name} in ${place.name} | AdSquirrel`
     : place ? `Digital marketing agency in ${place.name}, Kerala | AdSquirrel`
     : industry ? `Digital marketing for ${industry.name} businesses | AdSquirrel`
     : 'AdSquirrel — Digital marketing agency in Kerala';
   const localDescription = industry ? getLocalIndustry(place, industry)?.description : localNotes[place?.slug]?.description || getPlaceProfile(place)?.description;
-  const description = canonicalPath === '/'
-    ? 'AdSquirrel is a digital marketing agency in Kerala offering SEO, Google Ads, Meta ads and web design for businesses in Kodungallur and across Central Kerala.'
-    : localDescription || (industry
+  const description = localDescription || (industry
     ?`${industry.description} AdSquirrel supports ${industry.name.toLowerCase()} businesses${place ? ` in ${place.name}` : ' across Kerala'} with SEO, paid advertising, content and websites.`
     : `AdSquirrel helps businesses in ${place?.name || 'Kerala'} get found and turn interest into enquiries through local SEO, performance marketing, branding and websites.`);
-  return { title, description, canonical: `${SITE.url}${canonicalPath}` };
+  return { title, description, canonical };
 }
 
 export function getFaqs({ place, industry } = {}) {

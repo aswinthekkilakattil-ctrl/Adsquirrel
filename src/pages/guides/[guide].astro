@@ -11,8 +11,9 @@ export function getStaticPaths() {
 const { guide } = Astro.props;
 const path = guidePath(guide);
 const canonical = `${SITE.url}${path}`;
-const title = `${guide.title} | AdSquirrel guide`;
-const schema = getStructuredData({ path, title, description: guide.description });
+const title = guide.metaTitle ?? `${guide.title} | AdSquirrel guide`;
+const metaDescription = guide.metaDescription ?? guide.description;
+const schema = getStructuredData({ path, title, description: metaDescription });
 const organizationId = `${SITE.url}/#organization`;
 schema['@graph'] = schema['@graph'].filter((item) => item['@type'] !== 'Service');
 schema['@graph'].push(
@@ -23,7 +24,7 @@ schema['@graph'].push(
 const related = guides.filter((item) => item.slug !== guide.slug).slice(0, 3);
 const formatDate = (date) => new Date(`${date}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
 ---
-<SiteLayout title={title} description={guide.description} canonical={canonical} schema={schema}>
+<SiteLayout title={title} description={metaDescription} canonical={canonical} schema={schema}>
   <main id="main">
     <LandingHero eyebrow="Kerala guide">
       <Fragment slot="title">{guide.title}</Fragment>
