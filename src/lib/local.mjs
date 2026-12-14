@@ -209,8 +209,9 @@ export const localNotes = {
     seasons: ['Bharani festival at the Bhagavathy temple', 'Muziris heritage tourism season', 'Onam and Ramadan', 'Wedding season'],
     industries: ['homestays', 'restaurants', 'retail', 'tour-operators', 'seafood', 'healthcare'],
     faqs: [
-      { question: 'What digital marketing services do you offer in Kodungallur?', answer: 'We offer local SEO, Google Ads, Meta ads and website design for businesses in Kodungallur. We can start with one priority, such as helping nearby customers find a shop or helping a contractor receive more detailed quote requests.' },
-      { question: 'How can Kodungallur businesses reach heritage tourists?', answer: 'Get listed accurately on Google Maps with photos, hours and reviews, publish short guides that mention nearby heritage sites, and run ads to travellers planning Muziris visits.' },
+      { question: 'What digital marketing services do you offer in Kodungallur?', answer: 'We offer local SEO, performance marketing on Google and Meta, creative, branding, and web development. We can start with one goal, such as helping nearby customers find a shop or helping a contractor receive more detailed quote requests.' },
+      { question: 'How can Kodungallur businesses reach heritage tourists?', answer: 'Keep your Maps pin, photos, hours and directions accurate. Publish information that helps visitors plan a visit, such as booking instructions and the route from the relevant Muziris site.' },
+      { question: 'Can you run a campaign for Kodungallur and nearby towns?', answer: 'Yes. We plan coverage around the addresses you can serve reliably and check whether calls, WhatsApp messages and forms turn into relevant enquiries.' },
       { question: 'Should we market in English as well as Malayalam?', answer: 'For tourism and hospitality, yes. Visitors from other states and abroad search in English, while local customers respond to Malayalam.' },
       { question: 'Is Cranganore the same as Kodungallur?', answer: 'Yes. Cranganore is the historic English name, still used by some visitors and in heritage material.' },
     ],

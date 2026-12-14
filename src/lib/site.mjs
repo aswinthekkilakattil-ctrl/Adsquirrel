@@ -63,6 +63,10 @@ const pageMetadata = new Map([
     title: 'Kerala Digital Marketing Agency | AdSquirrel',
     description: 'Kerala-based digital marketing team for Kodungallur and Central Kerala. Get SEO, Google and Meta ads, web design and enquiry tracking from AdSquirrel.',
   }],
+  ['/locations/kodungallur-thrissur/', {
+    title: 'Digital Marketing Agency in Kodungallur | AdSquirrel',
+    description: 'Digital marketing in Kodungallur for shops and local services. Get SEO, Google and Meta ads, creative, branding and websites built for enquiries.',
+  }],
   ['/locations/thiruvalla-pathanamthitta/', {
     title: 'Thiruvalla Digital Marketing & SEO | AdSquirrel',
     description: 'Digital marketing in Thiruvalla for clinics, schools and retailers. Improve Google Maps visibility and track calls from search and ads.',

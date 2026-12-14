@@ -3,6 +3,7 @@ import { services, servicePath } from './services.mjs';
 import { guides, guidePath } from './guides.mjs';
 import { places, placesBySlug, canonicalOf, isIndexablePlace, indexablePlaces, hasPosition, distanceKm, officeDistanceKm } from './places-core.mjs';
 import { CONTENT_UPDATED } from './site.mjs';
+import { kodungallurContentUpdated, kodungallurServiceContent, kodungallurSlug } from './kodungallur-content.mjs';
 import { localNotes } from './local.mjs';
 import { priorityPlaceSlugs } from './priority-places.mjs';
 import { caseStudies, caseStudiesUpdated, caseStudyPath } from './case-studies.mjs';
@@ -69,15 +70,16 @@ export function getRelatedPlaces(place, limit = 6) {
 }
 
 const placeLastmod = (place) => [CONTENT_UPDATED.locations, place.sourceSnapshot].filter(Boolean).sort().at(-1);
+const kodungallurUpdatedPaths = new Set(Object.keys(kodungallurServiceContent).map((slug) => `/services/${slug}/${kodungallurSlug}/`));
 export const sitemapEntries = [
   ...['/', '/about/', '/locations/', '/industries/', '/data-sources/', '/privacy/'].map((path) => ({ path, lastmod: CONTENT_UPDATED.site })),
   ...['/digital-marketing-agency-keralam/', '/digital-marketing-firm-central-kerala/', '/kerala-digital-marketing-audit/'].map((path) => ({ path, lastmod: CONTENT_UPDATED.site })),
-  ...servicePagePaths.map((path) => ({ path, lastmod: CONTENT_UPDATED.services })),
+  ...servicePagePaths.map((path) => ({ path, lastmod: kodungallurUpdatedPaths.has(path) ? kodungallurContentUpdated : CONTENT_UPDATED.services })),
   ...[caseStudyPath(), ...caseStudies.map(caseStudyPath)].map((path) => ({ path, lastmod: caseStudiesUpdated })),
   { path: guidePath(), lastmod: guides.map((guide) => guide.dateModified).sort().at(-1) },
   ...guides.map((guide) => ({ path: guidePath(guide), lastmod: guide.dateModified })),
   ...directoryPaths.map((path) => ({ path, lastmod: CONTENT_UPDATED.locations })),
-  ...indexablePlaces.map((place) => ({ path: `/locations/${place.slug}/`, lastmod: placeLastmod(place) })),
+  ...indexablePlaces.map((place) => ({ path: `/locations/${place.slug}/`, lastmod: place.slug === kodungallurSlug ? [placeLastmod(place), kodungallurContentUpdated].sort().at(-1) : placeLastmod(place) })),
   ...industries.map((industry) => ({ path: `/industries/${industry.slug}/`, lastmod: CONTENT_UPDATED.locations })),
   ...combinations.filter(({ place }) => isIndexablePlace(place)).map(({ place, industry }) => ({ path: `/locations/${place.slug}/${industry.slug}/`, lastmod: placeLastmod(place) })),
 ];

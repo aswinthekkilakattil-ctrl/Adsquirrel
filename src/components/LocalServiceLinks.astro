@@ -1,0 +1,16 @@
+---
+import { kodungallurSlug } from '../lib/kodungallur-content.mjs';
+const { placeSlug, currentService } = Astro.props;
+const isKodungallur = placeSlug === kodungallurSlug;
+const name = isKodungallur ? 'Kodungallur' : 'Chalakudy';
+const links = [
+  ['seo', 'SEO'],
+  ...(isKodungallur ? [['performance-marketing', 'Performance marketing']] : []),
+  ['creative-agency', 'Creative agency'],
+  ['website-design', 'Web design and development'],
+  ['branding', 'Branding'],
+];
+---
+<nav class="place-chips" aria-label={`${name} marketing services`}>
+  {links.filter(([slug]) => slug !== currentService).map(([slug, label]) => <a href={`/services/${slug}/${placeSlug}/`}>{label} in {name}</a>)}
+</nav>

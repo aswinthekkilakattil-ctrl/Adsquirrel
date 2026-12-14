@@ -256,7 +256,19 @@ try {
 
   await check('Home and priority service pages expose mobile call and WhatsApp links', async () => {
     await viewport(360, 800);
-    for (const path of ['/', '/services/seo/chalakudy/', '/services/creative-agency/chalakudy/', '/services/website-design/chalakudy/']) {
+    const paths = [
+      '/',
+      '/services/seo/chalakudy/',
+      '/services/creative-agency/chalakudy/',
+      '/services/website-design/chalakudy/',
+      '/locations/kodungallur-thrissur/',
+      '/services/seo/kodungallur-thrissur/',
+      '/services/performance-marketing/kodungallur-thrissur/',
+      '/services/website-design/kodungallur-thrissur/',
+      '/services/creative-agency/kodungallur-thrissur/',
+      '/services/branding/kodungallur-thrissur/',
+    ];
+    for (const path of paths) {
       await navigate(path);
       for (const href of ['tel:+919846730362', 'https://wa.me/918301981869']) {
         assert.equal(await evaluate(`(() => {

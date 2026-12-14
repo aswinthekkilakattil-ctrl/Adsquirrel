@@ -7,11 +7,12 @@ import LandingHero from './LandingHero.astro';
 import HeroArea from './HeroArea.astro';
 import KeralaMap from './KeralaMap.astro';
 import WorkCards from './WorkCards.astro';
-import ChalakudyServiceLinks from './ChalakudyServiceLinks.astro';
+import LocalServiceLinks from './LocalServiceLinks.astro';
 import CitySeoLinks from './CitySeoLinks.astro';
 import ContactLinks from './ContactLinks.astro';
 import { getServiceLocalContent } from '../lib/service-local-content.mjs';
-import { caseStudies } from '../lib/case-studies.mjs';
+import { caseStudies, caseStudyPath } from '../lib/case-studies.mjs';
+import { kodungallurSlug } from '../lib/kodungallur-content.mjs';
 import { industriesBySlug, combinationKeys, servicePlaces, getNearbyServicePlaces, officeDistanceKm, priorityPlaces } from '../lib/catalog.mjs';
 import { localNotes } from '../lib/local.mjs';
 import { getPlaceProfile } from '../lib/place-profile.mjs';
@@ -69,10 +70,10 @@ const locationValue = place ? (place.type === 'district' ? `${place.name} distri
         </>)}
         <aside class="context-panel" aria-label="Local proof">
           <h3>Local project evidence</h3>
-          {localContent.work && <p><a class="inline-link" href="/work/urja-earthing-solutions/">See the Urja Earthing Solutions catalogue and quote workflow <Icon size={18} /></a></p>}
+          {localContent.work && <p><a class="inline-link" href={caseStudyPath(localContent.work)}>{localContent.work.label} <Icon size={18} /></a></p>}
           <p>{localContent.proof}</p>
         </aside>
-        {place?.slug === 'chalakudy' && <ChalakudyServiceLinks currentService={service.slug} />}
+        {(place?.slug === 'chalakudy' || place?.slug === kodungallurSlug) && <LocalServiceLinks placeSlug={place.slug} currentService={service.slug} />}
       </div>
     </section>}
     <section class="intro-section section-shell" id="scope">

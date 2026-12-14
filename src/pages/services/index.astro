@@ -1,7 +1,7 @@
 ---
 import LandingHero from '../../components/LandingHero.astro';
 import SiteLayout from '../../components/SiteLayout.astro';
-import ChalakudyServiceLinks from '../../components/ChalakudyServiceLinks.astro';
+import LocalServiceLinks from '../../components/LocalServiceLinks.astro';
 import { priorityPlaces, servicePlaceSlugs } from '../../lib/catalog.mjs';
 import { SITE, getStructuredData } from '../../lib/site.mjs';
 import { services, servicePath } from '../../lib/services.mjs';
@@ -18,7 +18,7 @@ const mainTowns = priorityPlaces.filter((place) => servicePlaceSlugs.has(place.s
     <div class="directory-page directory-content">
     <section class="directory-group">
       <h2>Marketing services in Chalakudy</h2>
-      <ChalakudyServiceLinks />
+      <LocalServiceLinks placeSlug="chalakudy" />
     </section>
     <div class="directory-grid">{services.map((service) => <a class="directory-card" href={servicePath(service)}><span>{service.title}</span><small>{service.short}</small><span aria-hidden="true">↗</span></a>)}</div>
     {mainTowns.map((place) => <section class="service-town"><h2>{place.name}</h2><div class="place-chips">{services.map((service) => <a href={servicePath(service, place)}>{service.title}<span>↗</span></a>)}</div></section>)}

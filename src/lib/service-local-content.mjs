@@ -1,4 +1,5 @@
 import { citySeoContent } from './city-seo-content.mjs';
+import { kodungallurServiceContent, kodungallurSlug } from './kodungallur-content.mjs';
 
 const localContent = {
   'seo/chalakudy': {
@@ -47,7 +48,7 @@ const localContent = {
       ] },
     ],
     proof: 'TODO: Add an approved Chalakudy web development example with before-and-after screenshots and any verified enquiry or speed data.',
-    work: true,
+    work: { slug: 'urja-earthing-solutions', label: 'See the Urja Earthing Solutions catalogue and quote workflow' },
     faqs: [
       { question: 'Does website design here include web development?', answer: 'Yes. We cover information architecture, responsive design, development, enquiry setup and launch checks. The scope depends on whether you need a catalogue, a service site or a booking flow.' },
       { question: 'Can you rebuild a Chalakudy business website and keep its existing pages?', answer: 'We inventory the existing addresses first and preserve useful URLs. If an address needs to change, we map a permanent redirect and check the destination.' },
@@ -74,5 +75,6 @@ const localContent = {
 
 export function getServiceLocalContent(service, place) {
   if (!place) return;
+  if (place.slug === kodungallurSlug) return kodungallurServiceContent[service.slug];
   return localContent[`${service.slug}/${place.slug}`] ?? (service.slug === 'seo' ? citySeoContent[place.slug] : undefined);
 }
