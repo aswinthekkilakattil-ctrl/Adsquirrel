@@ -1,5 +1,6 @@
 import { SITE, getStructuredData } from './site.mjs';
 import { getPlaceProfile } from './place-profile.mjs';
+import { getServiceLocalContent } from './service-local-content.mjs';
 
 // Card icon and one-line summary for each service, used in the home-style service grids.
 export const serviceCards = {
@@ -210,6 +211,7 @@ export function getServiceFaqs(service, place) {
   const area = place ? placeLabel(place) : 'Thrissur and Ernakulam';
   const nearbyFaq = getPlaceProfile(place)?.faqs.find((faq) => faq.question.startsWith('Which nearby areas'));
   return [
+    ...(getServiceLocalContent(service, place)?.faqs ?? []),
     ...service.faqs(area),
     ...(nearbyFaq ? [nearbyFaq] : []),
     { question: `Do you have an office in ${area}?`, answer: `Our office is at ${SITE.address}. We work with businesses in ${area} through remote collaboration and planned visits; this page describes a service area, not a branch office.` },
