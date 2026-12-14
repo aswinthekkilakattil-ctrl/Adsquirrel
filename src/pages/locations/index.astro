@@ -24,7 +24,7 @@ import { SITE } from '../../lib/site.mjs';
   </main>
 </SiteLayout>
 <script>
-  type Place = { name: string; slug: string; district: string; aliases?: string[] };
+  type Place = { name: string; slug: string; district: string; aliases?: string[]; canonicalPath?: string };
   const input = document.querySelector<HTMLInputElement>('#global-place-search');
   const status = document.querySelector<HTMLElement>('#global-place-status');
   const results = document.querySelector<HTMLElement>('#global-place-results');
@@ -41,7 +41,7 @@ import { SITE } from '../../lib/site.mjs';
       const matches = entries.filter((place) => [place.name, place.district, ...(place.aliases || [])].some((name) => name.toLocaleLowerCase().includes(query)));
       const fragment = document.createDocumentFragment();
       for (const place of matches.slice(0, 48)) {
-        const link = document.createElement('a'); link.className = 'directory-card'; link.href = `/locations/${place.slug}/`;
+        const link = document.createElement('a'); link.className = 'directory-card'; link.href = place.canonicalPath || `/locations/${place.slug}/`;
         const name = document.createElement('span'); name.textContent = place.name;
         const district = document.createElement('small'); district.textContent = place.district;
         const arrow = document.createElement('span'); arrow.textContent = '↗'; arrow.setAttribute('aria-hidden', 'true');

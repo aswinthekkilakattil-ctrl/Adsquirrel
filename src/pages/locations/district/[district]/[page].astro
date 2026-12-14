@@ -1,7 +1,7 @@
 ---
 import LandingHero from '../../../../components/LandingHero.astro';
 import SiteLayout from '../../../../components/SiteLayout.astro';
-import { places, districts } from '../../../../lib/catalog.mjs';
+import { places, districts, placeIndexing } from '../../../../lib/catalog.mjs';
 import { SITE } from '../../../../lib/site.mjs';
 export function getStaticPaths() {
   return districts.flatMap((district) => {
@@ -20,7 +20,7 @@ const { district, entries, page, pageCount, total } = Astro.props;
     </LandingHero>
     <div class="directory-page directory-content">
     <form class="directory-search" role="search"><label for="place-search">Filter this page</label><input type="search" id="place-search" placeholder="Search the places on this page" autocomplete="off" /><p id="place-search-status" aria-live="polite">Page {page} of {pageCount} · {total.toLocaleString('en-IN')} places in this district</p></form>
-    <div class="directory-grid">{entries.map((place) => <a class="directory-card" data-place-name={`${place.name} ${(place.aliases || []).join(' ')}`.toLowerCase()} href={`/locations/${place.slug}/`}><span>{place.name}</span><small>{place.type}</small><span aria-hidden="true">↗</span></a>)}</div>
+    <div class="directory-grid">{entries.map((place) => <a class="directory-card" data-place-name={`${place.name} ${(place.aliases || []).join(' ')}`.toLowerCase()} href={placeIndexing(place).canonicalPath || `/locations/${place.slug}/`}><span>{place.name}</span><small>{place.type}</small><span aria-hidden="true">↗</span></a>)}</div>
     <nav class="directory-pagination" aria-label="Directory pages">{page > 1 && <a href={`/locations/district/${district.slug}/${page - 1}/`} rel="prev">← Previous</a>}<span>Page {page} of {pageCount}</span>{page < pageCount && <a href={`/locations/district/${district.slug}/${page + 1}/`} rel="next">Next →</a>}</nav>
     <p class="directory-note">These are service areas, not additional offices. <a href="/data-sources/">Read about our place data.</a></p>
     </div>

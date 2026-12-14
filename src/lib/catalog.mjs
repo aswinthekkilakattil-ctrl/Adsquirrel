@@ -79,6 +79,6 @@ export const sitemapEntries = [
   ...directoryPaths.map((path) => ({ path, lastmod: CONTENT_UPDATED.locations })),
   ...indexablePlaces.map((place) => ({ path: `/locations/${place.slug}/`, lastmod: placeLastmod(place) })),
   ...industries.map((industry) => ({ path: `/industries/${industry.slug}/`, lastmod: CONTENT_UPDATED.locations })),
-  ...combinations.map(({ place, industry }) => ({ path: `/locations/${place.slug}/${industry.slug}/`, lastmod: placeLastmod(place) })),
+  ...combinations.filter(({ place }) => isIndexablePlace(place)).map(({ place, industry }) => ({ path: `/locations/${place.slug}/${industry.slug}/`, lastmod: placeLastmod(place) })),
 ];
 export const sitemapPaths = sitemapEntries.map(({ path }) => path);

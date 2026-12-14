@@ -54,6 +54,8 @@ for (let a = 0; a < localPages.length; a++) for (let b = a + 1; b < localPages.l
 check(mostSimilar.score <= MAX_SIMILARITY, `Town pages too similar (${Math.round(mostSimilar.score * 100)}%, limit ${MAX_SIMILARITY * 100}%): ${mostSimilar.pair}`);
 const vercel = JSON.parse(await readFile('vercel.json', 'utf8'));
 check(vercel.headers.some((rule) => rule.source.startsWith('/api/') && rule.headers.some((header) => header.key === 'X-Robots-Tag' && /noindex/.test(header.value))), 'API responses must send X-Robots-Tag: noindex.');
+const redirectSources = new Set(vercel.redirects.map(({ source }) => source));
+check(sitemapPaths.every((path) => !redirectSources.has(path)), 'Sitemap must omit redirect sources.');
 
 const linkTargets = new Set();
 let totalBytes = 0;
@@ -87,6 +89,7 @@ for (const path of sitemapPaths) {
 }
 
 for (const target of linkTargets) {
+  check(!redirectSources.has(target), `Internal link points to a redirect source: ${target}`);
   check(await exists(fileFor(target)) || await exists(join(root, target.replace(/^\//, ''), 'index.html')), `Broken internal target: ${target}`);
 }
 const catalog = JSON.parse(await readFile(join(root, 'api/catalog.json'), 'utf8'));
@@ -109,6 +112,7 @@ for (const chunk of chunks) {
 }
 check(urls.length === sitemapPaths.length, 'Sitemap URL count does not match generated pages.');
 check(new Set(urls).size === urls.length, 'Duplicate sitemap URLs.');
+check(urls.every((url) => sitemapSet.has(url.slice(SITE.url.length))), 'Sitemap XML contains a path outside the canonical route list.');
 check(urls.every((url) => url.startsWith(`${SITE.url}/`) && !url.includes('?')), 'Sitemap URLs must use canonical origin without query parameters.');
 const robots = await readFile(join(root, 'robots.txt'), 'utf8');
 check(robots.includes(`Sitemap: ${SITE.url}/sitemap.xml`), 'robots.txt must reference the correct sitemap.');
