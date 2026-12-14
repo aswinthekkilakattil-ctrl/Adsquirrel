@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFile, stat } from 'node:fs/promises';
-import { resolve, join } from 'node:path';
+import { readFile, readdir, stat } from 'node:fs/promises';
+import { resolve, join, relative } from 'node:path';
 import { places, industries, combinations, districts, sitemapPaths, sitemapEntries, isIndexablePlace, placeIndexing } from '../src/lib/catalog.mjs';
 import { SITE, getFaqs } from '../src/lib/site.mjs';
 import { localNotes } from '../src/lib/local.mjs';
@@ -57,6 +57,37 @@ check(vercel.headers.some((rule) => rule.source.startsWith('/api/') && rule.head
 const redirectSources = new Set(vercel.redirects.map(({ source }) => source));
 check(sitemapPaths.every((path) => !redirectSources.has(path)), 'Sitemap must omit redirect sources.');
 
+const schemaTag = /<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi;
+const plainText = (html) => unescape(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+function checkStructuredData(html, path) {
+  const scripts = Array.from(html.matchAll(schemaTag));
+  check(scripts.length === 1, `Expected one JSON-LD graph: ${path}`);
+  for (const [, json] of scripts) {
+    try {
+      const schema = JSON.parse(json);
+      check(schema['@context'] === 'https://schema.org' && Array.isArray(schema['@graph']), `Missing Schema.org graph: ${path}`);
+      const graph = schema['@graph'];
+      const businesses = graph.filter((item) => item['@id'] === `${SITE.url}/#organization`);
+      const business = businesses[0];
+      const types = business?.['@type'];
+      check(businesses.length === 1 && Array.isArray(types) && types.includes('Organization') && types.includes('LocalBusiness'), `Expected one organization and local business entity: ${path}`);
+      check(business?.name === SITE.name && business.url === `${SITE.url}/` && business.logo?.url === `${SITE.url}/logo.png` && business.telephone === SITE.phone, `Inconsistent brand details: ${path}`);
+      check(Object.entries(SITE.postalAddress).every(([key, value]) => business?.address?.[key] === value), `Inconsistent office address: ${path}`);
+      const profiles = [SITE.instagram, ...SITE.profiles.map(({ url }) => url)];
+      check(business?.sameAs?.length === profiles.length && profiles.every((url) => business.sameAs.includes(url)), `Inconsistent identity profiles: ${path}`);
+      check(!/"(?:aggregateRating|reviewRating)"\s*:/.test(json), `Unsupported rating structured data: ${path}`);
+      const faqs = graph.find((item) => item['@type'] === 'FAQPage');
+      if (faqs) {
+        const body = plainText(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ''));
+        for (const item of faqs.mainEntity) {
+          check(body.includes(plainText(item.name)), `FAQ schema question not visible: ${path}: ${item.name}`);
+          check(body.includes(plainText(item.acceptedAnswer.text)), `FAQ schema answer not visible: ${path}: ${item.name}`);
+        }
+      }
+    } catch (error) { errors.push(`Invalid JSON-LD at ${path}: ${error.message}`); }
+  }
+}
+
 const linkTargets = new Set();
 let totalBytes = 0;
 for (const path of sitemapPaths) {
@@ -70,22 +101,18 @@ for (const path of sitemapPaths) {
   const canonical = html.match(/<link\b(?=[^>]*rel="canonical")[^>]*href="([^"]+)"/i)?.[1];
   check(canonical === `${SITE.url}${path}`, `Wrong canonical: ${path} => ${canonical}`);
   check(!/name="robots"[^>]*content="noindex/i.test(html), `Indexable sitemap page is noindex: ${path}`);
-  check(!/"(?:aggregateRating|reviewRating)"\s*:/.test(html), `Unsupported rating structured data: ${path}`);
-  const scripts = Array.from(html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi));
-  for (const [, json] of scripts) {
-    try {
-      const schema = JSON.parse(json);
-      const graph = schema['@graph'] || [schema];
-      const business = graph.find((item) => item['@type'] === 'ProfessionalService');
-      if (business) check(business.address?.postalCode === '683503' && business.address?.addressLocality === 'Kalamassery', `Inconsistent office address: ${path}`);
-      const faqs = graph.find((item) => item['@type'] === 'FAQPage');
-      if (faqs) for (const item of faqs.mainEntity) check(html.includes(item.name.replaceAll('&', '&amp;')) || unescape(html).includes(item.name), `FAQ schema question not visible: ${path}: ${item.name}`);
-    } catch (error) { errors.push(`Invalid JSON-LD at ${path}: ${error.message}`); }
-  }
+  checkStructuredData(html, path);
   for (const [, raw] of html.matchAll(/(?:href|src)="(\/[^"\s]*)"/g)) {
     const target = unescape(raw).split(/[?#]/)[0];
     if (target && !target.startsWith('//')) linkTargets.add(target);
   }
+}
+
+const sitemapFiles = new Set(sitemapPaths.map(fileFor));
+for (const entry of await readdir(root, { withFileTypes: true, recursive: true })) {
+  if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+  const file = join(entry.parentPath, entry.name);
+  if (!sitemapFiles.has(file)) checkStructuredData(await readFile(file, 'utf8'), relative(root, file));
 }
 
 for (const target of linkTargets) {

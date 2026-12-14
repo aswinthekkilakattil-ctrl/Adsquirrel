@@ -4,24 +4,38 @@ import { getPlaceProfile } from './place-profile.mjs';
 import { getPlaybook } from './sector-playbooks.mjs';
 
 const configuredOrigin = import.meta.env?.SITE_URL || process.env.SITE_URL || 'https://www.adsquirrel.in';
+const officePhone = '+91 9846730362';
+const postalAddress = {
+  streetAddress: '1st Floor, Kinfra Hi-Tech Park',
+  addressLocality: 'Kalamassery',
+  addressRegion: 'Kerala',
+  postalCode: '683503',
+  addressCountry: 'IN',
+};
 export const SITE = {
   name: 'AdSquirrel',
   url: configuredOrigin.replace(/\/$/, ''),
   email: 'support@nexston.in',
-  phone: '+91 9846730362',
+  phone: officePhone,
+  phoneHref: `tel:${officePhone.replace(/ /g, '')}`,
   whatsapp: '918301981869',
-  address: '1st Floor, Kinfra Hi-Tech Park, Kalamassery, Kerala – 683503',
+  address: `${postalAddress.streetAddress}, ${postalAddress.addressLocality}, ${postalAddress.addressRegion} – ${postalAddress.postalCode}`,
+  postalAddress,
   instagram: 'https://www.instagram.com/ad.squirrel',
   workspace: 'Kerala Startup Mission campus, Kinfra Hi-Tech Park, Kalamassery',
-  // Office position (Kalamassery) and the public map listing.
+  // Campus position used for service-area distance estimates, and campus directions.
   geo: { latitude: 10.0521676, longitude: 76.3199033 },
   map: 'https://www.google.com/maps/search/?api=1&query=Kinfra+Hi-Tech+Park+Kalamassery+Kerala+683503',
   languages: ['English', 'Malayalam'],
-  // Fill these in when available; empty values are left out of the structured data and the About page.
+  // Business Profile fields and optional details are tracked in docs/seo/brand-data.md.
   foundingDate: '',
   founders: [],
   openingHours: [],
-  profiles: [],
+  profiles: [
+    { name: 'Clutch', url: 'https://clutch.co/profile/adsquirrel' },
+    { name: 'Goodfirms', url: 'https://www.goodfirms.co/company/adsquirrel' },
+    { name: 'TechBehemoths', url: 'https://techbehemoths.com/company/adsquirrel' },
+  ],
 };
 
 // Date the page templates last changed in a way that matters to readers. Update when content changes;
@@ -87,7 +101,7 @@ export function getFaqs({ place, industry } = {}) {
   const playbook = getPlaybook(industry);
   const general = [
     { question: `What does AdSquirrel do${place ? ` for businesses in ${place.name}` : ''}?`, answer: `AdSquirrel helps ${industry ? `${industry.name.toLowerCase()} businesses` : 'businesses'}${place ? ` in ${place.name}` : ' across Kerala'} with search engine optimization, answer engine optimization, paid advertising, social media, branding, websites and video production. We start with your goals and recommend the channels that fit.` },
-    { question: 'Where is your office?', answer: 'Our office is at 1st Floor, Kinfra Hi-Tech Park, Kalamassery, Kerala – 683503. We work with businesses across Kerala through remote collaboration and planned meetings. Service-area pages do not indicate additional branch offices.' },
+    { question: 'Where is your office?', answer: `Our office is at ${SITE.address}. We work with businesses across Kerala through remote collaboration and planned meetings. Service-area pages do not indicate additional branch offices.` },
     { question: industry ? `How do you approach marketing for ${industry.name.toLowerCase()}?` : 'How do you decide which marketing services we need?', answer: industry ? `${industry.audience} We review your offer, customer journey and existing marketing, then agree on a practical plan and measurable goals before launching campaigns.` : 'We review your audience, offer, website and current marketing, then agree on priorities, deliverables and success measures. A clear brief comes before a channel recommendation.' },
     { question: 'Can you guarantee first place on Google or an AI recommendation?', answer: 'No. Search engines and AI systems control their own results. We focus on sound technical foundations, useful content, accurate business information and measurable improvements, without promising a particular ranking or citation.' },
     { question: 'How much does digital marketing cost?', answer: 'The scope depends on your objectives, channels, content needs and advertising budget. Send us a short brief and we will discuss deliverables and a tailored proposal. Advertising spend and agency fees are explained separately.' },
@@ -108,12 +122,11 @@ export function getFaqs({ place, industry } = {}) {
 
 export function getOrganization() {
   const organization = {
-    '@type': 'ProfessionalService', '@id': `${SITE.url}/#organization`, name: SITE.name, alternateName: ['Ad Squirrel', 'AdSquirrel Digital Marketing'],
+    '@type': ['Organization', 'LocalBusiness'], '@id': `${SITE.url}/#organization`, name: SITE.name, alternateName: ['Ad Squirrel', 'AdSquirrel Digital Marketing'],
     description: 'AdSquirrel is a digital marketing team working from the Kerala Startup Mission campus at Kinfra Hi-Tech Park, Kalamassery, providing SEO, answer engine optimisation, Meta ads, Google Ads, social media, branding, websites and video for businesses across Kerala.',
     url: `${SITE.url}/`, logo: { '@type': 'ImageObject', '@id': `${SITE.url}/#logo`, url: `${SITE.url}/logo.png`, width: 512, height: 512 }, image: `${SITE.url}/og-image.png`,
-    email: SITE.email, telephone: SITE.phone, hasMap: SITE.map, sameAs: [SITE.instagram, ...SITE.profiles],
-    address: { '@type': 'PostalAddress', streetAddress: '1st Floor, Kinfra Hi-Tech Park', addressLocality: 'Kalamassery', addressRegion: 'Kerala', postalCode: '683503', addressCountry: 'IN' },
-    geo: { '@type': 'GeoCoordinates', ...SITE.geo },
+    email: SITE.email, telephone: SITE.phone, sameAs: [SITE.instagram, ...SITE.profiles.map(({ url }) => url)],
+    address: { '@type': 'PostalAddress', ...SITE.postalAddress },
     areaServed: [{ '@type': 'State', name: 'Kerala' }, { '@type': 'AdministrativeArea', name: 'Ernakulam district' }, { '@type': 'AdministrativeArea', name: 'Thrissur district' }],
     contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: SITE.phone, email: SITE.email, areaServed: 'IN', availableLanguage: SITE.languages },
     knowsLanguage: SITE.languages,
