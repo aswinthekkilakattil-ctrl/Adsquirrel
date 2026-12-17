@@ -159,7 +159,11 @@ export async function ALL({ request }) {
     const site = configuredSite(request);
     if (request.method === 'GET' && route === '/rankdesk/v1/health') {
       await readSource('articles');
-      return respond({ protocol: 'rankdesk/v1', url: site });
+      return respond({
+        protocol: 'rankdesk/v1',
+        url: site,
+        publishing: { mode: 'live', storage: 'ready', blogUrl: new URL('/guides/', site).href },
+      });
     }
     if (request.method === 'GET' && /^\/rankdesk\/v1\/pages\/[1-9]\d{0,3}$/.test(route)) {
       const [articles, metadata] = await Promise.all([readSource('articles'), readSource('metadata')]);
