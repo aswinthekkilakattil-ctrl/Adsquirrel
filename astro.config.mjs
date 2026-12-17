@@ -3,12 +3,8 @@ import { loadEnv } from 'vite';
 
 const environment = loadEnv(process.env.NODE_ENV || 'production', process.cwd(), '');
 const SSR_COMBINATIONS = (process.env.SSR_COMBINATIONS || environment.SSR_COMBINATIONS) === 'true';
-const rankdeskEnabled = (process.env.RANKDESK_CONNECTOR_ENABLED || environment.RANKDESK_CONNECTOR_ENABLED) === 'true';
-const serverBuild = SSR_COMBINATIONS || rankdeskEnabled;
-const adapter = serverBuild
-  ? (await import('@astrojs/vercel')).default(SSR_COMBINATIONS ? { isr: {
-      expiration: 86400, exclude: ['/api/rankdesk.json'],
-    } } : {})
+const adapter = SSR_COMBINATIONS
+  ? (await import('@astrojs/vercel')).default({ isr: { expiration: 86400 } })
   : undefined;
 let development = false;
 
@@ -17,14 +13,14 @@ export default defineConfig({
   output: 'static',
   adapter,
   // Preserve the static Sites preview when validating the separate Vercel build.
-  outDir: serverBuild ? './artifacts/vercel-dist' : './dist',
-  cacheDir: serverBuild ? './.astro-vercel' : './.astro',
+  outDir: SSR_COMBINATIONS ? './artifacts/vercel-dist' : './dist',
+  cacheDir: SSR_COMBINATIONS ? './.astro-vercel' : './.astro',
   integrations: [{
     name: 'adsquirrel-combination-rendering',
     hooks: {
       'astro:config:setup': ({ command, injectRoute }) => {
         development = command === 'dev';
-        if (development || rankdeskEnabled) {
+        if (development) {
           injectRoute({ pattern: '/api/rankdesk.json', entrypoint: './src/lib/rankdesk-endpoint.mjs', prerender: false });
         }
       },

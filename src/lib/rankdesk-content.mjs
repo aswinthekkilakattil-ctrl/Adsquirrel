@@ -4,8 +4,6 @@ import { resolve } from 'node:path';
 import published from '../data/rankdesk-content.json' with { type: 'json' };
 
 export const localContentFile = resolve('src/data/rankdesk.local.json');
-export const managedContentPath = 'src/data/rankdesk-content.json';
-
 export function managedContent() {
   if (import.meta.env?.DEV) {
     try { return JSON.parse(readFileSync(localContentFile, 'utf8')); }

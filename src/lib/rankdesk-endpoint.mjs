@@ -3,7 +3,8 @@ import { rename, writeFile } from 'node:fs/promises';
 import sanitizeHtml from 'sanitize-html';
 import { sitemapEntries } from './catalog.mjs';
 import { guides, guidePath } from './guides.mjs';
-import { localContentFile, managedContent, managedContentPath, managedPage } from './rankdesk-content.mjs';
+import { localContentFile, managedContent, managedPage } from './rankdesk-content.mjs';
+import { gitPublisher } from './rankdesk-git.mjs';
 import { SITE } from './site.mjs';
 
 const PAGE_SIZE = 30;
@@ -21,44 +22,13 @@ function respond(data, status = 200) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } });
 }
 
-function configuredSite(request) {
-  const configured = environment('RANKDESK_SITE_URL') || (import.meta.env.DEV ? new URL(request.url).origin : SITE.url);
-  return new URL('/', configured).href;
-}
-
-function githubSettings() {
-  const repo = environment('RANKDESK_GITHUB_REPO');
-  const branch = environment('RANKDESK_GITHUB_BRANCH') || 'main';
-  const token = environment('RANKDESK_GITHUB_TOKEN');
-  if (!token || !/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(repo || '')) {
-    throw fail(503, 'Configure the RankDesk GitHub repository and server-side token in Vercel.');
+function configuredSite(request, publisher) {
+  if (publisher) {
+    const target = new URL(environment('RANKDESK_SITE_URL') || SITE.url);
+    if (target.protocol !== 'https:' || target.username || target.password) throw fail(503, 'Set RANKDESK_SITE_URL to the public HTTPS website.');
+    return new URL('/', target).href;
   }
-  return { url: 'https://api.github.com/repos/' + repo + '/contents/' + managedContentPath, branch, token };
-}
-
-async function githubRequest(settings, method, body) {
-  const target = method === 'GET' ? settings.url + '?ref=' + encodeURIComponent(settings.branch) : settings.url;
-  const response = await fetch(target, {
-    method, redirect: 'error', signal: AbortSignal.timeout(4500),
-    headers: {
-      Authorization: 'Bearer ' + settings.token,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      'Content-Type': 'application/json',
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  if (response.status === 409) throw fail(409, 'The source file changed during this request. Retry the same action.');
-  if (!response.ok) throw fail(502, 'GitHub rejected the connector request (HTTP ' + response.status + '). Check repository permissions and branch settings.');
-  return response.json();
-}
-
-async function readSource(settings) {
-  const file = await githubRequest(settings, 'GET');
-  if (file.encoding !== 'base64' || typeof file.sha !== 'string' || typeof file.content !== 'string') {
-    throw fail(502, 'GitHub did not return the managed content file. Check its size and repository settings.');
-  }
-  return { content: JSON.parse(Buffer.from(file.content, 'base64').toString('utf8')), sha: file.sha };
+  return new URL('/', request.url).href;
 }
 
 function encodeContent(content) {
@@ -69,8 +39,8 @@ function encodeContent(content) {
   return json;
 }
 
-async function changeSource(settings, message, mutate) {
-  if (import.meta.env.DEV) {
+async function changeSource(publisher, message, mutate) {
+  if (!publisher) {
     const job = localWrite.then(async () => {
       const content = structuredClone(managedContent());
       const result = mutate(content);
@@ -83,18 +53,13 @@ async function changeSource(settings, message, mutate) {
     localWrite = job.catch(() => {});
     return job;
   }
-  const { content, sha } = await readSource(settings);
+  const { content, base } = await publisher.read();
   const result = mutate(content);
-  if (result.changed) {
-    await githubRequest(settings, 'PUT', {
-      message, branch: settings.branch, sha, content: Buffer.from(encodeContent(content)).toString('base64'),
-    });
-  }
+  if (result.changed) await publisher.write(base, encodeContent(content), message);
   return { ...result, content };
 }
 
 async function confirmDeployment(url, revision) {
-  if (import.meta.env.DEV) return;
   try {
     const check = new URL(url);
     check.searchParams.set('rankdesk-preview', revision);
@@ -157,7 +122,7 @@ function field(value, length, label) {
   return value.trim();
 }
 
-async function publish(request, site, settings) {
+async function publish(request, site, publisher) {
   const body = await jsonBody(request);
   const id = field(body.requestId, 72, 'Request ID');
   if (!/^[a-zA-Z0-9_-]{12,72}$/.test(id)) throw fail(400, 'Enter a valid publishing request ID.');
@@ -168,7 +133,7 @@ async function publish(request, site, settings) {
   const slug = slugSource.normalize('NFKD').replace(/\p{Mark}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 120).replace(/^-+|-+$/g, '') ||
     'article-' + sha256(id).toString('hex').slice(0, 10);
   if (!title || !html.trim()) throw fail(400, 'An article needs a title and publishable content.');
-  const result = await changeSource(settings, 'Publish guide from RankDesk: ' + slug, content => {
+  const result = await changeSource(publisher, 'Publish guide from RankDesk: ' + slug, content => {
     const existing = content.articles.find(article => article.id === id);
     if (existing) return { article: existing, changed: false };
     if (existingGuideSlugs.has(slug) || content.articles.some(article => article.slug === slug)) {
@@ -181,15 +146,15 @@ async function publish(request, site, settings) {
   });
   const path = guidePath(result.article);
   const url = new URL(path, site).href;
-  await confirmDeployment(url, managedPage(result.content, path).revision);
+  if (publisher) await confirmDeployment(url, managedPage(result.content, path).revision);
   return respond({ id, status: 'published', url }, result.changed ? 201 : 200);
 }
 
-async function updateMetadata(request, site, settings, id) {
+async function updateMetadata(request, site, publisher, id) {
   const body = await jsonBody(request);
   const title = field(body.title, 160, 'SEO title');
   const description = field(body.description, 500, 'Meta description');
-  const result = await changeSource(settings, 'Update page metadata from RankDesk: ' + id, content => {
+  const result = await changeSource(publisher, 'Update page metadata from RankDesk: ' + id, content => {
     const path = [...pagePaths(content)].find(path => pageId(path) === id);
     if (!path) throw fail(404, 'This page is not in the AdSquirrel indexable route catalog.');
     const old = content.metadata[path];
@@ -198,7 +163,7 @@ async function updateMetadata(request, site, settings, id) {
     return { path, changed: true };
   });
   const url = new URL(result.path, site).href;
-  await confirmDeployment(url, managedPage(result.content, result.path).revision);
+  if (publisher) await confirmDeployment(url, managedPage(result.content, result.path).revision);
   return respond({ ok: true, url });
 }
 
@@ -209,16 +174,18 @@ export async function ALL({ request }) {
     const supplied = request.headers.get('x-rankdesk-key');
     if (!supplied || !timingSafeEqual(sha256(supplied), sha256(key))) return respond({ message: 'Invalid RankDesk connector key.' }, 401);
     const route = new URL(request.url).searchParams.get('rest_route') || '';
-    const site = configuredSite(request);
-    const settings = import.meta.env.DEV ? undefined : githubSettings();
+    const publisher = environment('RANKDESK_GIT_PUBLISH') === 'true'
+      ? gitPublisher(environment('RANKDESK_GIT_BRANCH') || 'main')
+      : undefined;
+    const site = configuredSite(request, publisher);
     if (request.method === 'GET' && route === '/rankdesk/v1/health') return respond({ protocol: 'rankdesk/v1', url: site });
     if (request.method === 'GET' && /^\/rankdesk\/v1\/pages\/[1-9]\d{0,3}$/.test(route)) {
-      const source = import.meta.env.DEV ? managedContent() : (await readSource(settings)).content;
+      const source = publisher ? (await publisher.read()).content : managedContent();
       return respond(listPages(source, site, Number(route.split('/').at(-1))));
     }
-    if (request.method === 'POST' && route === '/rankdesk/v1/posts') return await publish(request, site, settings);
+    if (request.method === 'POST' && route === '/rankdesk/v1/posts') return await publish(request, site, publisher);
     if (request.method === 'POST' && /^\/rankdesk\/v1\/metadata\/[a-f0-9]{32}$/.test(route)) {
-      return await updateMetadata(request, site, settings, route.split('/').at(-1));
+      return await updateMetadata(request, site, publisher, route.split('/').at(-1));
     }
     return respond({ message: 'Unknown connector route or request method.' }, 404);
   } catch (error) {
