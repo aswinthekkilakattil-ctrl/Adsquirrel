@@ -13,8 +13,7 @@ const builtInGuide = guides.find(guide => guide.slug === Astro.params.guide);
 const guide = Astro.props.guide || builtInGuide || (await guidesForRequest()).find(guide => guide.slug === Astro.params.guide);
 if (!Astro.isPrerendered && !builtInGuide) Astro.response.headers.set('Cache-Control', 'no-store');
 if (!guide) {
-  Astro.response.status = 404;
-  return Astro.rewrite('/404/');
+  return new Response('Guide not found.', { status: 404, headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' } });
 }
 const path = guidePath(guide);
 const canonical = `${SITE.url}${path}`;

@@ -1,7 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { rename, writeFile } from 'node:fs/promises';
-import sanitizeHtml from 'sanitize-html';
-import { sitemapEntries } from './catalog.mjs';
 import { guides, guidePath } from './guides.mjs';
 import { localContentFile, managedContent } from './rankdesk-content.mjs';
 import { liveStorageAvailable, readStored, updateStored } from './rankdesk-storage.mjs';
@@ -9,7 +7,6 @@ import { SITE } from './site.mjs';
 
 const PAGE_SIZE = 30;
 const MAX_CONTENT_SIZE = 900_000;
-const routes = [...new Set(sitemapEntries.map(entry => entry.path))];
 const existingGuideSlugs = new Set(guides.map(guide => guide.slug));
 const existingTitles = new Map(guides.map(guide => [guidePath(guide), guide.title]));
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -53,13 +50,14 @@ async function readSource(section) {
   return liveStorageAvailable() ? readStored(section, fallback) : fallback;
 }
 
-function pagePaths(content) {
-  return new Set([...routes, ...content.articles.map(article => guidePath(article))]);
+async function pagePaths(content) {
+  const { sitemapEntries } = await import('./catalog.mjs');
+  return new Set([...sitemapEntries.map(entry => entry.path), ...content.articles.map(article => guidePath(article))]);
 }
 
-function listPages(content, site, page) {
+async function listPages(content, site, page) {
   const start = (page - 1) * PAGE_SIZE;
-  const paths = [...pagePaths(content)];
+  const paths = [...await pagePaths(content)];
   const articles = new Map(content.articles.map(article => [guidePath(article), article]));
   return {
     pages: paths.slice(start, start + PAGE_SIZE).map(path => {
@@ -112,6 +110,7 @@ async function publish(request, site) {
   if (!/^[a-zA-Z0-9_-]{12,72}$/.test(id)) throw fail(400, 'Enter a valid publishing request ID.');
   const title = field(body.title, 200, 'Title');
   const description = field(body.description ?? '', 500, 'Description');
+  const { default: sanitizeHtml } = await import('sanitize-html');
   const html = sanitizeHtml(field(body.html, 850_000, 'Article HTML'), { transformTags: { h1: 'h2' } });
   const slugSource = field(body.slug || title, 200, 'Slug');
   const slug = slugSource.normalize('NFKD').replace(/\p{Mark}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 120).replace(/^-+|-+$/g, '') ||
@@ -138,7 +137,7 @@ async function updateMetadata(request, site, id) {
   const title = field(body.title, 160, 'SEO title');
   const description = field(body.description, 500, 'Meta description');
   const articles = await readSource('articles');
-  const path = [...pagePaths({ articles })].find(path => pageId(path) === id);
+  const path = [...await pagePaths({ articles })].find(path => pageId(path) === id);
   if (!path) throw fail(404, 'This page is not in the AdSquirrel indexable route catalog.');
   await changeSource('metadata', metadata => {
     const old = metadata[path];
@@ -164,7 +163,7 @@ export async function ALL({ request }) {
     }
     if (request.method === 'GET' && /^\/rankdesk\/v1\/pages\/[1-9]\d{0,3}$/.test(route)) {
       const [articles, metadata] = await Promise.all([readSource('articles'), readSource('metadata')]);
-      return respond(listPages({ articles, metadata }, site, Number(route.split('/').at(-1))));
+      return respond(await listPages({ articles, metadata }, site, Number(route.split('/').at(-1))));
     }
     if (request.method === 'POST' && route === '/rankdesk/v1/posts') return await publish(request, site);
     if (request.method === 'POST' && /^\/rankdesk\/v1\/metadata\/[a-f0-9]{32}$/.test(route)) {
