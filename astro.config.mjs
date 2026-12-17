@@ -44,6 +44,11 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'never' },
   devToolbar: { enabled: false },
   vite: {
+    // Bundle the sanitizer's CommonJS dependencies into the on-demand publish chunk.
+    ssr: { noExternal: [
+      'sanitize-html', 'escape-string-regexp', 'htmlparser2', 'is-plain-object', 'launder',
+      'postcss', 'nanoid', 'picocolors', 'source-map-js',
+    ] },
     build: { cssCodeSplit: true },
     server: { watch: { ignored: ['**/artifacts/**', '**/.vercel/**', '**/.astro-vercel/**', '**/dist/**'] } },
   },

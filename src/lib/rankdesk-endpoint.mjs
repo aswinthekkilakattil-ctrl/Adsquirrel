@@ -1,6 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { rename, writeFile } from 'node:fs/promises';
-import sanitizeHtml from 'sanitize-html';
 import { guides, guidePath } from './guides.mjs';
 import { localContentFile, managedContent } from './rankdesk-content.mjs';
 import { liveStorageAvailable, readStored, updateStored } from './rankdesk-storage.mjs';
@@ -111,6 +110,7 @@ async function publish(request, site) {
   if (!/^[a-zA-Z0-9_-]{12,72}$/.test(id)) throw fail(400, 'Enter a valid publishing request ID.');
   const title = field(body.title, 200, 'Title');
   const description = field(body.description ?? '', 500, 'Description');
+  const { default: sanitizeHtml } = await import('sanitize-html');
   const html = sanitizeHtml(field(body.html, 850_000, 'Article HTML'), { transformTags: { h1: 'h2' } });
   const slugSource = field(body.slug || title, 200, 'Slug');
   const slug = slugSource.normalize('NFKD').replace(/\p{Mark}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 120).replace(/^-+|-+$/g, '') ||
