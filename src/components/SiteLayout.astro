@@ -2,12 +2,14 @@
 import Seo from './Seo.astro';
 import Icon from './Icon.astro';
 import { SITE, getPageMeta, getStructuredData } from '../lib/site.mjs';
+import { managedContent, managedPage } from '../lib/rankdesk-content.mjs';
 import '../styles/global.css';
 const { place, industry, noindex = false, hasContactForm = false } = Astro.props;
 const contactHref = hasContactForm ? '#contact' : '/#contact';
 const meta = getPageMeta({ place, industry, path: Astro.url.pathname });
-const title = Astro.props.title || meta.title;
-const description = Astro.props.description || meta.description;
+const { override, revision } = managedPage(managedContent(), Astro.url.pathname);
+const title = override?.title || Astro.props.title || meta.title;
+const description = override?.description || Astro.props.description || meta.description;
 const canonical = Astro.props.canonical || meta.canonical;
 const schema = Astro.props.schema || getStructuredData({ place, industry, path: Astro.url.pathname, title, description });
 // The place this page is about, as shown in the hero; remembered for the visit so the home page can reuse it.
@@ -27,6 +29,7 @@ const searchConsoleToken = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
     <Seo {title} {description} {canonical} {schema} {noindex} />
+    {revision && <meta name="adsquirrel-content-revision" content={revision} />}
     {searchConsoleToken && <meta name="google-site-verification" content={searchConsoleToken} />}
     {analyticsId && <script is:inline define:vars={{ analyticsId }}>
       // GA4 loads after the page has finished loading and the browser is idle, so it never competes with page content.

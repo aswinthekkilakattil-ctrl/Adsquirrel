@@ -12,6 +12,7 @@ node_modules
 .env.*
 !.env.example
 .astro
+.astro-vercel
 .cache
 .npm-cache
 .sites-runtime
@@ -22,6 +23,8 @@ artifacts
 *.tgz
 dist
 dist-ssr
+src/data/rankdesk.local.json
+src/data/rankdesk.local.json.tmp
 *.local
 
 # Editor directories and files

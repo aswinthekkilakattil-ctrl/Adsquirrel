@@ -65,6 +65,8 @@ The build validates the requested page budget before generating output. The defa
 
 The original SPA catch-all rewrite has been removed from `vercel.json`. Vercel can deploy `dist/` as static output, preserving the old advertising URLs through redirects. A private Sites publication is a review copy, not a change to the existing production domain. Search engines cannot index an owner-private review copy.
 
+See the [RankDesk connector setup](docs/rankdesk.md) for local SEO editing, publishing guides, and Vercel configuration.
+
 ## Enquiries and testimonials
 
 The contact form validates its fields and opens WhatsApp with a prepared message. The visitor reviews and sends the message in WhatsApp; this site does not silently submit a message or store an enquiry. Direct email and telephone links also work without a backend. The business contact information was retained from the original site.

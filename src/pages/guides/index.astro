@@ -3,11 +3,13 @@ import LandingHero from '../../components/LandingHero.astro';
 import SiteLayout from '../../components/SiteLayout.astro';
 import { SITE, getStructuredData } from '../../lib/site.mjs';
 import { guides, guidePath } from '../../lib/guides.mjs';
+import { managedGuides } from '../../lib/rankdesk-content.mjs';
+const allGuides = [...managedGuides().reverse(), ...guides];
 const title = 'Digital marketing guides for Kerala businesses | AdSquirrel';
 const description = 'Plain-language guides to Meta ads, Google Ads, SEO and agency costs in Kerala, with comparisons to help you choose where to spend.';
 const schema = getStructuredData({ path: '/guides/', title, description });
 schema['@graph'] = schema['@graph'].filter((item) => item['@type'] !== 'Service');
-schema['@graph'].push({ '@type': 'ItemList', itemListElement: guides.map((guide, index) => ({ '@type': 'ListItem', position: index + 1, url: `${SITE.url}${guidePath(guide)}`, name: guide.title })) });
+schema['@graph'].push({ '@type': 'ItemList', itemListElement: allGuides.map((guide, index) => ({ '@type': 'ListItem', position: index + 1, url: `${SITE.url}${guidePath(guide)}`, name: guide.title })) });
 ---
 <SiteLayout title={title} description={description} canonical={`${SITE.url}/guides/`} schema={schema}>
   <main id="main">
@@ -16,7 +18,7 @@ schema['@graph'].push({ '@type': 'ItemList', itemListElement: guides.map((guide,
       <p class="hero-description">What digital marketing really costs in Kerala, and how to choose between the options, explained without jargon.</p>
     </LandingHero>
     <div class="directory-page directory-content">
-    <div class="directory-grid">{guides.map((guide) => <a class="directory-card" href={guidePath(guide)}><span>{guide.title}</span><small>{guide.description}</small><span aria-hidden="true">↗</span></a>)}</div>
+    <div class="directory-grid">{allGuides.map((guide) => <a class="directory-card" href={guidePath(guide)}><span>{guide.title}</span><small>{guide.description}</small><span aria-hidden="true">↗</span></a>)}</div>
     </div>
   </main>
 </SiteLayout>

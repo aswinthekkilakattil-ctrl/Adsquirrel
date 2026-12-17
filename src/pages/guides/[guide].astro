@@ -4,11 +4,16 @@ import LandingHero from '../../components/LandingHero.astro';
 import Icon from '../../components/Icon.astro';
 import { SITE, getStructuredData } from '../../lib/site.mjs';
 import { guides, guidePath } from '../../lib/guides.mjs';
+import { managedGuides } from '../../lib/rankdesk-content.mjs';
 import { servicesBySlug, servicePath } from '../../lib/services.mjs';
 export function getStaticPaths() {
-  return guides.map((guide) => ({ params: { guide: guide.slug }, props: { guide } }));
+  return [...guides, ...managedGuides()].map((guide) => ({ params: { guide: guide.slug }, props: { guide } }));
 }
-const { guide } = Astro.props;
+const guide = Astro.props.guide || [...guides, ...managedGuides()].find(guide => guide.slug === Astro.params.guide);
+if (!guide) {
+  Astro.response.status = 404;
+  return Astro.rewrite('/404/');
+}
 const path = guidePath(guide);
 const canonical = `${SITE.url}${path}`;
 const title = guide.metaTitle ?? `${guide.title} | AdSquirrel guide`;
@@ -18,9 +23,9 @@ const organizationId = `${SITE.url}/#organization`;
 schema['@graph'] = schema['@graph'].filter((item) => item['@type'] !== 'Service');
 schema['@graph'].push(
   { '@type': 'Article', '@id': `${canonical}#article`, headline: guide.title, description: guide.description, datePublished: guide.datePublished, dateModified: guide.dateModified, author: { '@id': organizationId }, publisher: { '@id': organizationId }, mainEntityOfPage: { '@id': `${canonical}#webpage` }, image: `${SITE.url}/og-image.png`, inLanguage: 'en-IN', about: guide.services.map((slug) => servicesBySlug.get(slug)?.name).filter(Boolean), spatialCoverage: { '@type': 'State', name: 'Kerala' } },
-  { '@type': 'FAQPage', mainEntity: guide.faqs.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
   { '@type': 'BreadcrumbList', itemListElement: [{ name: 'Home', item: `${SITE.url}/` }, { name: 'Guides', item: `${SITE.url}/guides/` }, { name: guide.title, item: canonical }].map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, ...crumb })) },
 );
+if (guide.faqs?.length) schema['@graph'].push({ '@type': 'FAQPage', mainEntity: guide.faqs.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) });
 const related = guides.filter((item) => item.slug !== guide.slug).slice(0, 3);
 const formatDate = (date) => new Date(`${date}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
 ---
@@ -34,6 +39,7 @@ const formatDate = (date) => new Date(`${date}T00:00:00+05:30`).toLocaleDateStri
     <nav class="service-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / <span>{guide.title}</span></nav>
     <article>
       <p class="guide-meta">By the AdSquirrel team · Updated <time datetime={guide.dateModified}>{formatDate(guide.dateModified)}</time></p>
+      {guide.html ? <Fragment set:html={guide.html} /> : <>
       <div class="guide-answer"><strong>{guide.introLabel ?? 'Short answer'}</strong><p>{guide.answer}</p></div>
       {guide.introLabel && <p><a href="/work/">Explore AdSquirrel’s client case studies</a> or start with the <a href="/kerala-digital-marketing-audit/">Kerala digital marketing audit checklist</a>.</p>}
       {guide.sections.map((section) => (
@@ -49,6 +55,7 @@ const formatDate = (date) => new Date(`${date}T00:00:00+05:30`).toLocaleDateStri
         <div class="faq-items">{guide.faqs.map((faq) => <details name="faq"><summary>{faq.question}<span class="faq-plus">+</span></summary><p>{faq.answer}</p></details>)}</div>
       </section>
       <p class="guide-note">Figures marked as examples show the method only; they are not quotes or market rates. Platform rules change, so check current terms in Meta Ads Manager or Google Ads before you budget.</p>
+      </>}
     </article>
     <section class="guide-next">
       <h2>Work with us</h2>
