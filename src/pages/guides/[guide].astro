@@ -4,12 +4,14 @@ import LandingHero from '../../components/LandingHero.astro';
 import Icon from '../../components/Icon.astro';
 import { SITE, getStructuredData } from '../../lib/site.mjs';
 import { guides, guidePath } from '../../lib/guides.mjs';
-import { managedGuides } from '../../lib/rankdesk-content.mjs';
+import { guidesForRequest, managedGuides } from '../../lib/rankdesk-content.mjs';
 import { servicesBySlug, servicePath } from '../../lib/services.mjs';
 export function getStaticPaths() {
   return [...guides, ...managedGuides()].map((guide) => ({ params: { guide: guide.slug }, props: { guide } }));
 }
-const guide = Astro.props.guide || [...guides, ...managedGuides()].find(guide => guide.slug === Astro.params.guide);
+const builtInGuide = guides.find(guide => guide.slug === Astro.params.guide);
+const guide = Astro.props.guide || builtInGuide || (await guidesForRequest()).find(guide => guide.slug === Astro.params.guide);
+if (!Astro.isPrerendered && !builtInGuide) Astro.response.headers.set('Cache-Control', 'no-store');
 if (!guide) {
   Astro.response.status = 404;
   return Astro.rewrite('/404/');

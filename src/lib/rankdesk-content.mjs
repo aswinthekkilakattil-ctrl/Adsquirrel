@@ -1,7 +1,7 @@
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import published from '../data/rankdesk-content.json' with { type: 'json' };
+import { liveStorageAvailable, readStored } from './rankdesk-storage.mjs';
 
 export const localContentFile = resolve('src/data/rankdesk.local.json');
 export function managedContent() {
@@ -21,11 +21,8 @@ export function managedGuides(content = managedContent()) {
   }));
 }
 
-export function managedPage(content, path) {
-  const override = content.metadata[path];
-  const article = content.articles.find(article => path === '/guides/' + article.slug + '/');
-  const revision = override || article
-    ? createHash('sha256').update(JSON.stringify([override, article])).digest('hex')
-    : '';
-  return { override, revision };
+export async function guidesForRequest() {
+  if (!liveStorageAvailable()) return managedGuides();
+  const articles = await readStored('articles', published.articles);
+  return managedGuides({ articles });
 }

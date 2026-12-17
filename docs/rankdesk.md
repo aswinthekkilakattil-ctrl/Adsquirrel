@@ -1,26 +1,25 @@
-# Manage the published AdSquirrel site in RankDesk
+# Manage live AdSquirrel from RankDesk
 
-The website in RankDesk is `https://www.adsquirrel.in/`. Audits fetch that live domain. The connector runs on your machine and publishes through the existing GitHub repository. Vercel builds automatically after each push to the production branch.
+RankDesk sends articles and SEO metadata directly to the authenticated API at `www.adsquirrel.in`. The site stores them in private Vercel Blob storage and reads them when serving visitors. The code needs an initial Vercel deployment. Later content changes take effect on the running site without a Git commit, rebuild, or local AdSquirrel process.
 
-## Set up the local connector
+## Activate the production connector once
 
-1. Confirm you can push to `origin main` from the AdSquirrel checkout. Use the Git account that already publishes changes to the site.
-2. Create an ignored `.env.development.local` file in AdSquirrel and set these variables. Generate a private random key of at least 32 characters.
+1. In the Vercel project serving `www.adsquirrel.in`, create or connect a **private Blob store** for **Production**. Vercel provides `BLOB_STORE_ID` and OIDC credentials, or a `BLOB_READ_WRITE_TOKEN` for a token-based store. [Vercel Blob setup](https://vercel.com/changelog/vercel-blob-now-supports-oidc-authentication)
+2. Add `RANKDESK_CONNECTOR_KEY` as a **Production** secret. Generate a random value with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Keep the value in Vercel and RankDesk.
+3. Deploy the current `main` once after saving the settings. In RankDesk, open **Websites → AdSquirrel → Update connection** and enter the connector endpoint and secret. This keeps the existing site's audit history and drafts. If the site has yet to be added, use **Connect website** first.
 
-~~~dotenv
-RANKDESK_CONNECTOR_KEY=replace-with-a-private-random-key
-RANKDESK_GIT_PUBLISH=true
-RANKDESK_GIT_BRANCH=main
-RANKDESK_SITE_URL=https://www.adsquirrel.in
-~~~
+| Setting | Value |
+| --- | --- |
+| Website URL | `https://www.adsquirrel.in/` |
+| Connector endpoint | `https://www.adsquirrel.in/api/rankdesk.json?rest_route=/rankdesk/v1` |
+| Connector API key | The production `RANKDESK_CONNECTOR_KEY` value |
 
-3. Set `ALLOW_LOCAL_CONNECTORS=true` in RankDesk's `.env` and restart RankDesk. Run `npm run dev -- --port 4322` from AdSquirrel and keep it running while you use the connector. Use the port Astro prints if it selects another one.
-4. Add **AdSquirrel** in RankDesk with website URL `https://www.adsquirrel.in/`, connector endpoint `http://127.0.0.1:4322/api/rankdesk.json?rest_route=/rankdesk/v1`, and the key from step 2.
+## Publish or edit metadata
 
-## Publish or edit SEO metadata
+Published articles appear under **Guides** and are included in the live sitemap at `/sitemaps/rankdesk.xml`. The connector reuses the article URL when RankDesk retries the same draft. Metadata changes override the title, description, and matching social tags for the selected page. Clear an override to restore the site's default text. Search analytics use a separate Google Search Console connection.
 
-RankDesk articles appear under **Guides**. The connector commits only `src/data/rankdesk-content.json` to the GitHub branch that Vercel deploys. It builds each commit from the latest remote revision using a separate Git index, so it leaves your working files and staged changes intact. Pull from `origin main` before making subsequent manual changes in the checkout.
+A health response of 503 means the production connector has yet to receive its key or Blob storage configuration. A 401 means the connector is present and requires the correct key.
 
-If RankDesk says a change was pushed and is waiting for deployment, wait for Vercel to finish and retry the same action. RankDesk confirms the change against the published URL. Publishing the same draft twice reuses its original guide. Clearing metadata fields restores the site's default title or description. Search analytics require a separate Google Search Console connection in RankDesk.
+## Local development
 
-For a preview-only connector, omit `RANKDESK_GIT_PUBLISH` and use the localhost URL as the website URL. Preview changes stay in the ignored `src/data/rankdesk.local.json` file.
+An ignored `.env.development.local` with `RANKDESK_CONNECTOR_KEY` enables the development endpoint. Without a Blob token, local preview changes are stored in `src/data/rankdesk.local.json` and use the development site's localhost URL. Use separate keys for development and production.
