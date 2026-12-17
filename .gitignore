@@ -13,6 +13,7 @@ node_modules
 !.env.example
 .astro
 .astro-vercel
+.vercel
 .cache
 .npm-cache
 .sites-runtime
