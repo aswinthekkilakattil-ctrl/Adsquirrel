@@ -41,5 +41,8 @@ export default defineConfig({
   compressHTML: true,
   build: { format: 'directory', inlineStylesheets: 'never' },
   devToolbar: { enabled: false },
-  vite: { build: { cssCodeSplit: true } },
+  vite: {
+    build: { cssCodeSplit: true },
+    server: { watch: { ignored: ['**/artifacts/**', '**/.vercel/**', '**/.astro-vercel/**', '**/dist/**'] } },
+  },
 });
