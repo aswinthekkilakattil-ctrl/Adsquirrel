@@ -132,6 +132,33 @@ async function publish(request, site) {
   return respond({ id, status: 'published', url }, result.changed ? 201 : 200);
 }
 
+async function manageArticle(request, site, id) {
+  const body = await jsonBody(request);
+  if (body.requestId !== id) throw fail(404, 'RankDesk article not found.');
+  if (request.method === 'DELETE') {
+    await changeSource('articles', articles => {
+      const index = articles.findIndex(article => article.id === id);
+      if (index < 0) return { changed: false };
+      articles.splice(index, 1);
+      return { changed: true };
+    });
+    return respond({ id, status: 'deleted' });
+  }
+  const title = field(body.title, 200, 'Title');
+  const description = field(body.description ?? '', 500, 'Description');
+  const { default: sanitizeHtml } = await import('sanitize-html');
+  const html = sanitizeHtml(field(body.html, 850_000, 'Article HTML'), { transformTags: { h1: 'h2' } });
+  if (!title || !html.trim()) throw fail(400, 'An article needs a title and publishable content.');
+  const { article } = await changeSource('articles', articles => {
+    const article = articles.find(entry => entry.id === id);
+    if (!article) throw fail(404, 'RankDesk article not found.');
+    const changed = article.title !== title || article.description !== description || article.html !== html;
+    if (changed) Object.assign(article, { title, description, html, dateModified: new Date().toISOString().slice(0, 10) });
+    return { changed, article };
+  });
+  return respond({ id, status: 'published', url: new URL(guidePath(article), site).href });
+}
+
 async function updateMetadata(request, site, id) {
   const body = await jsonBody(request);
   const title = field(body.title, 160, 'SEO title');
@@ -162,7 +189,10 @@ export async function ALL({ request }) {
       return respond({
         protocol: 'rankdesk/v1',
         url: site,
-        publishing: { mode: 'live', storage: 'ready', blogUrl: new URL('/guides/', site).href },
+        publishing: {
+          mode: 'live', storage: 'ready', blogUrl: new URL('/guides/', site).href,
+          articleManagement: true, sitemapUrl: new URL('/sitemap.xml', site).href,
+        },
       });
     }
     if (request.method === 'GET' && /^\/rankdesk\/v1\/pages\/[1-9]\d{0,3}$/.test(route)) {
@@ -170,6 +200,8 @@ export async function ALL({ request }) {
       return respond(await listPages({ articles, metadata }, site, Number(route.split('/').at(-1))));
     }
     if (request.method === 'POST' && route === '/rankdesk/v1/posts') return await publish(request, site);
+    const articleRoute = /^\/rankdesk\/v1\/posts\/([a-zA-Z0-9_-]{12,72})$/.exec(route);
+    if (articleRoute && ['PUT', 'DELETE'].includes(request.method)) return await manageArticle(request, site, articleRoute[1]);
     if (request.method === 'POST' && /^\/rankdesk\/v1\/metadata\/[a-f0-9]{32}$/.test(route)) {
       return await updateMetadata(request, site, route.split('/').at(-1));
     }

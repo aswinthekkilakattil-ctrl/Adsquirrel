@@ -16,7 +16,7 @@ export function managedGuides(content = managedContent()) {
   return content.articles.map(article => ({
     ...article,
     description: article.description || article.title,
-    dateModified: article.datePublished,
+    dateModified: article.dateModified || article.datePublished,
     services: [],
   }));
 }
