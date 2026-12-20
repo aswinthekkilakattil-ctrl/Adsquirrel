@@ -1,0 +1,38 @@
+---
+import '../styles/christmas.css';
+---
+<div class="christmas-snow" aria-hidden="true"></div>
+<div class="christmas-flight" aria-hidden="true">
+  <div class="christmas-flight-team"></div>
+</div>
+
+<script>
+  const snow = document.querySelector<HTMLElement>('.christmas-snow');
+  if (snow && document.documentElement.hasAttribute('data-christmas')) {
+    for (let index = 0; index < 26; index++) {
+      const flake = document.createElement('span');
+      flake.className = 'christmas-snowflake';
+      flake.style.setProperty('--flake-left', `${(index * 37 + 5) % 100}%`);
+      flake.style.setProperty('--flake-size', `${index % 5 === 0 ? 11 : 3 + index % 4}px`);
+      flake.style.setProperty('--flake-duration', `${8 + index % 7}s`);
+      flake.style.setProperty('--flake-delay', `${-((index * 3.7) % 13)}s`);
+      flake.style.setProperty('--flake-drift', `${(index % 2 === 0 ? 1 : -1) * (18 + index % 5 * 8)}px`);
+      snow.append(flake);
+    }
+  }
+
+  const flight = document.querySelector<HTMLElement>('.christmas-flight-team');
+  const root = document.documentElement;
+  if (flight && root.hasAttribute('data-christmas') && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    flight.style.setProperty('--flight-top', `${16 + Math.random() * 30}vh`);
+
+    const finishFlight = (event: AnimationEvent) => {
+      if (event.animationName === 'christmas-flyover') {
+        delete root.dataset.christmasFlight;
+      }
+    };
+    flight.addEventListener('animationend', finishFlight);
+    flight.addEventListener('animationcancel', finishFlight);
+    root.dataset.christmasFlight = '';
+  }
+</script>

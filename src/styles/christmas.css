@@ -1,0 +1,190 @@
+/* Christmas 2026: festive decorations, falling snow, and the opening flyover. */
+.christmas-flight,
+.christmas-snow,
+.christmas-hero-decor {
+  display: none;
+}
+
+[data-christmas] .hero-growth {
+  position: relative;
+  border-radius: 48% 48% 6px 6px;
+  background:
+    radial-gradient(circle, #d0a34e 0 1.5px, transparent 2px) 15px 33px / 91px 83px,
+    radial-gradient(circle, #afc7ac 0 1px, transparent 1.5px) 46px 12px / 73px 97px;
+}
+
+[data-christmas] .hero-growth::before,
+[data-christmas] .hero-growth::after {
+  content: '';
+  position: absolute;
+  top: 1%;
+  width: 25px;
+  height: 54px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 9px 37px, #fff4d7 0 2px, transparent 3px),
+    radial-gradient(circle at 12px 41px, #b52d3b 0 11px, transparent 12px),
+    linear-gradient(#c9a25c, #c9a25c) center 27px / 8px 5px no-repeat,
+    linear-gradient(#9c834f, #9c834f) center top / 1px 29px no-repeat;
+}
+
+[data-christmas] .hero-growth::before { left: 12%; }
+[data-christmas] .hero-growth::after { right: 8%; transform: scale(.8); transform-origin: top center; }
+
+[data-christmas] .christmas-hero-decor {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.christmas-hero-decor > span {
+  position: absolute;
+  aspect-ratio: 100 / 130;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+.christmas-tree { background-image: url('/christmas-tree.svg'); }
+.christmas-tree-left { width: 9%; left: -1%; bottom: 13%; }
+.christmas-tree-right { width: 13%; right: -1%; bottom: 9%; }
+.christmas-tree-small { width: 7%; right: 9%; bottom: 9%; }
+.christmas-snowman {
+  width: 12%;
+  left: 5%;
+  bottom: 8%;
+  background-image: url('/christmas-snowman.svg');
+}
+
+[data-christmas] .footer-top .wordmark::after {
+  content: '';
+  flex: 0 0 25px;
+  height: 33px;
+  margin-left: 8px;
+  background: url('/christmas-tree.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+
+[data-christmas] .christmas-flight {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-christmas] .hero-growth::before,
+  [data-christmas] .hero-growth::after {
+    transform-origin: top center;
+    animation: christmas-ornament-sway 5s ease-in-out infinite alternate;
+  }
+
+  [data-christmas] .hero-growth::after {
+    animation-duration: 5.8s;
+    animation-delay: -2.5s;
+  }
+
+  [data-christmas] .christmas-tree {
+    transform-origin: center 90%;
+    animation: christmas-tree-sway 5.5s ease-in-out infinite alternate;
+  }
+
+  [data-christmas] .christmas-tree-right { animation-delay: -2s; }
+  [data-christmas] .christmas-tree-small { animation-delay: -3.5s; }
+
+  [data-christmas] .christmas-snowman {
+    animation: christmas-snowman-bob 4.8s ease-in-out infinite;
+    transform-origin: center 90%;
+  }
+
+  [data-christmas] .christmas-snow {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 24;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .christmas-snowflake {
+    position: absolute;
+    left: var(--flake-left);
+    top: -16px;
+    width: var(--flake-size);
+    height: var(--flake-size);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 2px #8095ab80;
+    opacity: .8;
+    animation: christmas-snowfall var(--flake-duration) var(--flake-delay) linear infinite;
+  }
+
+  .christmas-snowflake:nth-child(5n + 1) {
+    background: none;
+    box-shadow: none;
+  }
+
+  .christmas-snowflake:nth-child(5n + 1)::before {
+    content: '❄';
+    display: block;
+    font: var(--flake-size)/1 Arial, sans-serif;
+    color: #fff;
+    text-shadow: 0 0 2px #8095ab;
+  }
+
+  [data-christmas][data-christmas-flight] .christmas-flight { display: block; }
+
+  .christmas-flight-team {
+    position: absolute;
+    top: var(--flight-top, 19vh);
+    left: 0;
+    width: clamp(170px, 25vw, 350px);
+    aspect-ratio: 900 / 260;
+    background: url('/christmas-sleigh.svg') center / contain no-repeat;
+    filter: drop-shadow(0 4px 5px #173b2f30);
+    scale: -1 1;
+    animation: christmas-flyover 4.2s linear both, christmas-flight-arc 4.2s ease-in-out both;
+    animation-direction: reverse, normal;
+  }
+
+  @media (max-width: 600px) {
+    .christmas-flight-team { width: clamp(210px, 64vw, 300px); }
+  }
+}
+
+@keyframes christmas-ornament-sway {
+  from { rotate: -5deg; }
+  to { rotate: 5deg; }
+}
+
+@keyframes christmas-tree-sway {
+  from { rotate: -1.5deg; }
+  to { rotate: 1.5deg; }
+}
+
+@keyframes christmas-snowman-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -2px; }
+}
+
+@keyframes christmas-snowfall {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(var(--flake-drift), 27vh); }
+  50% { transform: translate(0, 54vh); }
+  75% { transform: translate(var(--flake-drift), 81vh); }
+  100% { transform: translate(0, calc(100vh + 28px)); }
+}
+
+@keyframes christmas-flyover {
+  from { translate: -105% 0; }
+  to { translate: 105vw 0; }
+}
+
+@keyframes christmas-flight-arc {
+  0% { transform: translateY(7vh) rotate(-6deg); }
+  35% { transform: translateY(1vh) rotate(-3deg); }
+  65% { transform: translateY(0) rotate(-1deg); }
+  100% { transform: translateY(-10vh) rotate(-8deg); }
+}

@@ -1,6 +1,7 @@
 ---
 import Seo from './Seo.astro';
 import Icon from './Icon.astro';
+import ChristmasTheme from './ChristmasTheme.astro';
 import { SITE, getPageMeta, getStructuredData } from '../lib/site.mjs';
 import { managedContent } from '../lib/rankdesk-content.mjs';
 import '../styles/global.css';
@@ -23,6 +24,12 @@ const searchConsoleToken = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f8f7f3" />
+    <script is:inline>
+      // Christmas 2026, ending at midnight on December 26 in Kerala.
+      if (Date.now() >= Date.parse('2026-12-01T00:00:00+05:30') && Date.now() < Date.parse('2026-12-26T00:00:00+05:30')) {
+        document.documentElement.dataset.christmas = '';
+      }
+    </script>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
@@ -39,6 +46,7 @@ const searchConsoleToken = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
   </head>
   <body id="top" data-place={place?.slug || ''} data-industry={industry?.slug || ''} data-hero-place={heroPlace}>
     <a class="skip-link" href="#main">Skip to content</a>
+    <ChristmasTheme />
     <header class="site-header">
       <a href="/" class="wordmark" aria-label="AdSquirrel home">
         <img class="wordmark-logo" src="/images/brand-mark-48.webp" srcset="/images/brand-mark-96.webp 2x" alt="" width="30" height="30" />

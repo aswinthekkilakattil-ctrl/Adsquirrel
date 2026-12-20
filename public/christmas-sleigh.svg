@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" fill="none">
+  <title>AdSquirrel in a Santa hat flying in a sleigh pulled by three reindeer</title>
+  <defs>
+    <linearGradient id="sleigh-red" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#d7434a"/>
+      <stop offset="1" stop-color="#8f1f2b"/>
+    </linearGradient>
+    <g id="star">
+      <path d="M0-8 2-2 8 0 2 2 0 8-2 2-8 0-2-2Z" fill="#f8d990" stroke="#c79442" stroke-width=".8"/>
+    </g>
+    <g id="reindeer" stroke-linecap="round" stroke-linejoin="round">
+      <!-- The flying legs swing from their respective shoulders and hips. -->
+      <g fill="none" stroke="#7e4832" stroke-width="8">
+        <path class="hind-leg" d="M30 105 13 128-7 132"/>
+        <path class="front-leg" d="M91 105 108 124 130 121"/>
+      </g>
+      <path d="M25 83 7 73 10 92 26 98" fill="#e2ac79" stroke="#624331" stroke-width="2"/>
+      <path d="M26 74C46 60 81 65 105 76 107 61 114 45 125 37L144 49 130 87C121 115 97 120 66 118 28 116 12 103 16 89 18 82 21 77 26 74Z" fill="#bd7848" stroke="#63412e" stroke-width="2.3"/>
+      <path d="M32 107C52 118 84 120 104 108L119 82 113 68C108 93 88 103 68 104Z" fill="#e6b586"/>
+      <g fill="none" stroke="#9b5b39" stroke-width="9">
+        <path class="hind-leg hind-leg-near" d="M42 106 38 135 14 149"/>
+        <path class="front-leg front-leg-near" d="M103 104 123 112 139 99"/>
+      </g>
+      <g stroke="#53392e" stroke-width="9">
+        <path class="hind-leg hind-leg-near" d="M14 149 9 152"/>
+        <path class="front-leg front-leg-near" d="M139 99 144 95"/>
+        <path class="hind-leg" d="M-7 132-12 133"/>
+        <path class="front-leg" d="M130 121 135 120"/>
+      </g>
+      <path d="M120 42 110 22Q127 20 133 38M132 36 144 23Q152 35 142 46" fill="#bd7848" stroke="#63412e" stroke-width="2"/>
+      <path d="M118 37C120 25 119 16 112 7M119 24 103 17M114 11 116 0M132 38C134 24 138 16 145 10M137 23 151 20M141 14 140 3" stroke="#805c38" stroke-width="4.1"/>
+      <path d="M125 34C143 29 158 38 162 51L177 57Q181 65 172 70L153 73Q136 74 124 64L116 52Z" fill="#d39760" stroke="#63412e" stroke-width="2.3"/>
+      <path d="M154 54 174 56Q182 58 178 64L171 71 154 70" fill="#f1c99b"/>
+      <ellipse cx="177" cy="60" rx="5.5" ry="5" fill="currentColor" stroke="#633e32" stroke-width="1.5"/>
+      <circle cx="145" cy="47" r="3.8" fill="#372b25"/>
+      <circle cx="146.3" cy="45.8" r="1.2" fill="#fff5d8"/>
+      <path d="M114 68 135 81M102 77 115 101M32 73 37 116" stroke="#a52c36" stroke-width="8"/>
+      <path d="M114 68 135 81M102 77 115 101M32 73 37 116" stroke="#f4cf7d" stroke-width="2"/>
+      <circle cx="121" cy="80" r="5.4" fill="#f5cf72" stroke="#925d2b" stroke-width="1.5"/>
+      <path d="M118 82 123 78" stroke="#fff3c9" stroke-width="1.2"/>
+    </g>
+  </defs>
+  <style>
+    .hind-leg { transform-origin: 35px 105px; animation: kick-hind .52s ease-in-out infinite alternate; animation-delay: var(--gait-delay, 0s); }
+    .front-leg { transform-origin: 100px 105px; animation: kick-front .52s ease-in-out infinite alternate; animation-delay: var(--gait-delay, 0s); }
+    .hind-leg-near, .front-leg-near { animation-direction: alternate-reverse; }
+    @keyframes kick-hind { from { transform: rotate(-17deg); } to { transform: rotate(13deg); } }
+    @keyframes kick-front { from { transform: rotate(15deg); } to { transform: rotate(-20deg); } }
+    @media (prefers-reduced-motion: reduce) { .hind-leg, .front-leg { animation: none; } }
+  </style>
+  <!-- Starlight left behind by the sleigh. -->
+  <path d="M5 198C47 208 81 193 121 166M19 218C53 223 82 217 113 200" stroke="#caa354" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 10" opacity=".9"/>
+  <use href="#star" transform="translate(25 178) scale(.8)"/>
+  <use href="#star" transform="translate(60 221) scale(.7)"/>
+  <use href="#star" transform="translate(86 165) scale(.5)"/>
+  <use href="#star" transform="translate(12 234) scale(.35)"/>
+  <!-- Gifts and the squirrel's large curled tail. -->
+  <path d="M164 158C111 153 82 116 91 79 98 48 137 35 159 54 184 76 160 110 135 98 127 94 127 83 136 80 140 79 144 82 143 87 155 86 158 74 149 67 133 55 107 72 114 95 121 121 170 116 186 142Z" fill="#ac633c" stroke="#75432f" stroke-width="2.8"/>
+  <path d="M168 146C125 141 96 112 101 85 106 60 136 49 151 63" stroke="#da9660" stroke-width="5" stroke-linecap="round"/>
+  <path d="M104 129Q111 114 133 118L161 133V176H104Z" fill="#205b43" stroke="#163f30" stroke-width="2"/>
+  <path d="M110 133H157V167H110Z" fill="#f2ce80" stroke="#9d6f3c" stroke-width="2"/>
+  <path d="M128 133H138V167H128Z" fill="#b52c3b"/>
+  <path d="M110 144H157V151H110Z" fill="#b52c3b"/>
+  <path d="M133 133C111 118 118 111 126 119L133 133C149 113 159 122 133 133Z" stroke="#b52c3b" stroke-width="2.5"/>
+  <rect x="146" y="147" width="33" height="28" rx="2" fill="#b52c3b" stroke="#81242b" stroke-width="2"/>
+  <path d="M160 147V175M146 157H179" stroke="#fcdf9d" stroke-width="5"/>
+  <!-- Santa squirrel, sitting in the sleigh. -->
+  <path d="M180 112Q209 98 228 117L242 159 220 181H173Q157 156 167 132Z" fill="#ba2937" stroke="#782a2e" stroke-width="2.5"/>
+  <path d="M173 154Q206 165 238 149L242 159Q208 179 171 166Z" fill="#fff7e6"/>
+  <path d="M176 137Q203 148 230 134L234 143Q208 156 173 147Z" fill="#663d31"/>
+  <rect x="200" y="141" width="11" height="10" rx="2" fill="#e8b858" stroke="#815036" stroke-width="1.5"/>
+  <path d="M215 125Q228 119 241 131L262 141 257 151 228 145Q213 143 209 136Z" fill="#c7313f" stroke="#782a2e" stroke-width="2"/>
+  <path d="M248 135 259 140 254 153 243 148Z" fill="#fff7e6"/>
+  <ellipse cx="264" cy="144" rx="9" ry="7" fill="#d69461" stroke="#925737" stroke-width="2"/>
+  <path d="M177 88Q158 68 175 59 190 56 190 77M208 78Q215 57 229 66 238 77 225 91" fill="#bb7645" stroke="#75432f" stroke-width="2.5"/>
+  <path d="M176 78Q170 67 178 67L184 78M218 78Q222 68 227 72L224 82" fill="#f0b58a"/>
+  <path d="M175 83C190 72 218 74 230 91 236 99 234 109 245 114 244 123 228 126 222 129 199 139 173 128 169 111 165 99 168 89 175 83Z" fill="#d99156" stroke="#75432f" stroke-width="2.5"/>
+  <path d="M195 111Q203 98 217 107 225 113 243 114 242 127 221 130 201 138 187 125Z" fill="#ffdfb9"/>
+  <ellipse cx="230" cy="101" rx="4" ry="5" fill="#342924"/>
+  <circle cx="231" cy="99" r="1.2" fill="#fff"/>
+  <ellipse cx="244" cy="114" rx="5.4" ry="4.2" fill="#56312e"/>
+  <path d="M239 122Q233 127 226 124M222 116 210 113M222 119 208 121" stroke="#815138" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M211 126 219 128 215 134 208 132Z" fill="#fff7e6" stroke="#b8794e" stroke-width=".8"/>
+  <!-- Santa hat, white trim and pompom. -->
+  <path d="M167 91Q162 61 174 47 187 33 207 41 225 46 231 64L248 56Q253 67 241 78 225 79 215 70L225 91Z" fill="#bf2e3b" stroke="#84282d" stroke-width="2.5"/>
+  <path d="M179 51Q192 42 206 48" stroke="#eb7778" stroke-width="3" stroke-linecap="round"/>
+  <path d="M168 86Q193 75 225 85 231 90 226 97 197 88 169 99 162 96 168 86Z" fill="#fff7e6" stroke="#d9ccba" stroke-width="1.5"/>
+  <circle cx="250" cy="58" r="8" fill="#fff7e6" stroke="#d9ccba" stroke-width="1.5"/>
+  <!-- Sleigh body and polished brass runners. -->
+  <path d="M116 173 127 210M225 187 234 210M291 174 304 207" stroke="#a5753f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M90 209Q88 217 100 219H292Q328 219 336 202 342 191 333 188 324 186 322 194" stroke="#8d5b2c" stroke-width="9" stroke-linecap="round"/>
+  <path d="M90 208Q88 215 100 216H292Q328 216 336 201 342 190 333 188" stroke="#efc977" stroke-width="5" stroke-linecap="round"/>
+  <path d="M95 153Q82 147 85 135 89 125 99 129 117 136 131 164L239 164Q265 162 276 141L295 127Q311 116 321 125 325 134 313 140L302 144 290 175Q284 194 259 195H142Q110 195 103 175Z" fill="url(#sleigh-red)" stroke="#7d2730" stroke-width="3"/>
+  <path d="M93 140Q112 148 126 168L239 168Q270 166 284 145L307 132" stroke="#f8d38b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M136 179H255Q271 178 279 170" stroke="#e68a75" stroke-width="1.6" stroke-linecap="round"/>
+  <use href="#star" transform="translate(188 181) scale(.87)"/>
+  <use href="#star" transform="translate(164 181) scale(.4)"/>
+  <use href="#star" transform="translate(212 181) scale(.4)"/>
+  <!-- Three reindeer, with the red-nosed leader out in front. -->
+  <use href="#reindeer" transform="translate(345 67) scale(.91)" color="#5c3d30"/>
+  <use href="#reindeer" transform="translate(519 52) scale(.91)" color="#5c3d30" style="--gait-delay: -.15s"/>
+  <use href="#reindeer" transform="translate(693 37) scale(.91)" color="#dc3540" style="--gait-delay: -.3s"/>
+  <!-- Reins and trace lines connect each harness to the sleigh. -->
+  <path d="M267 141Q339 164 456 140T630 125T804 110M305 153Q340 166 374 154M466 144Q507 149 548 139M640 129Q681 134 722 124" stroke="#734935" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M267 141Q339 158 456 134T630 119T804 104" stroke="#e8b866" stroke-width="1.3" stroke-linecap="round"/>
+  <use href="#star" transform="translate(335 107) scale(.5)"/>
+  <use href="#star" transform="translate(665 181) scale(.65)"/>
+  <use href="#star" transform="translate(874 33) scale(.85)"/>
+  <use href="#star" transform="translate(884 87) scale(.45)"/>
+</svg>
