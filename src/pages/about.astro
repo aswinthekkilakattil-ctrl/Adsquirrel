@@ -6,27 +6,29 @@ import ContactSection from '../components/ContactSection.astro';
 import { SITE, services as capabilities, getStructuredData } from '../lib/site.mjs';
 import { services, servicePath } from '../lib/services.mjs';
 import { guides, guidePath } from '../lib/guides.mjs';
+import { caseStudies, caseStudyPath } from '../lib/case-studies.mjs';
 const title = 'About AdSquirrel | Kerala Digital Marketing Agency';
-const description = 'Meet AdSquirrel, a digital marketing team in Kalamassery serving Central Kerala with SEO, Google and Meta ads, branding, websites and content.';
+const description = 'AdSquirrel is a digital marketing agency in Kalamassery, Kochi, serving Thrissur and Ernakulam. Meta-certified marketers, SEO, ads, websites and content.';
 const canonical = `${SITE.url}/about/`;
 const schema = getStructuredData({ path: '/about/', title, description });
 schema['@graph'] = schema['@graph'].filter((item) => item['@type'] !== 'Service').map((item) => item['@type'] === 'WebPage' ? { ...item, '@type': 'AboutPage', mainEntity: { '@id': `${SITE.url}/#organization` } } : item);
 schema['@graph'].push({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` }, { '@type': 'ListItem', position: 2, name: 'About', item: canonical }] });
 const facts = [
-  ['Who we are', 'AdSquirrel, a digital marketing team serving Kerala businesses'],
+  ['Who we are', SITE.description],
   ['Office', SITE.address],
-  ['Who we serve', 'Businesses across Kerala, with a focus on Ernakulam and Thrissur districts'],
+  ['Who we serve', 'Businesses in Ernakulam and Thrissur districts, Central Kerala'],
+  ['Hours', SITE.hoursText],
   ['Languages', SITE.languages.join(' and ')],
   ['What we do', 'SEO and AEO, Meta ads, Google Ads, social media, branding, websites and video'],
   ...(SITE.foundingDate ? [['Founded', SITE.foundingDate]] : []),
-  ['Contact', SITE.phone],
+  ['Phone and WhatsApp', SITE.phone],
 ];
 ---
 <SiteLayout title={title} description={description} canonical={canonical} schema={schema} hasContactForm>
   <main id="main">
     <LandingHero eyebrow="About AdSquirrel">
       <Fragment slot="title">About <span class="hero-place">{SITE.name}</span><span class="heading-dot">.</span></Fragment>
-      <p class="hero-description">AdSquirrel is a digital marketing agency based at Kinfra Hi-Tech Park, Kalamassery. We serve Central Kerala with SEO, Google and Meta ads, branding, websites and content in English and Malayalam.</p>
+      <p class="hero-description">{SITE.description} Our team, which includes Meta-certified marketers, handles SEO, Google and Meta ads, branding, websites and content in English and Malayalam.</p>
       <div class="hero-actions"><a class="button button-dark" href="#contact">Talk to our team <Icon size={18} /></a></div>
     </LandingHero>
     <section class="place-context section-shell">
@@ -47,6 +49,17 @@ const facts = [
         </ol>
       </div>
     </section>
+    <section class="section-shell about-proof" aria-labelledby="proof-heading">
+      <h2 id="proof-heading">What can you check about AdSquirrel?</h2>
+      <p>Everything below can be verified. We list only what we can show: no ratings, awards or results we have not published.</p>
+      <dl>
+        <div><dt>Team</dt><dd>Our team includes Meta-certified marketers, who plan and run the Facebook and Instagram campaigns we manage. We work from the Kerala Startup Mission campus at Kinfra Hi-Tech Park, Kalamassery.</dd></div>
+        <div><dt>Services</dt><dd>SEO and answer engine optimisation, Google Ads, Meta ads, social media, branding, website design and video. <a href="/services/">See every service</a>.</dd></div>
+        <div><dt>Client work</dt><dd>{caseStudies.map((study, index) => <>{index > 0 && (index === caseStudies.length - 1 ? ' and ' : ', ')}<a href={caseStudyPath(study)}>{study.client}</a> ({study.sector})</>)}. Each case study describes the work and links to the live website.</dd></div>
+        <div><dt>Certifications</dt><dd>Meta certification held by members of our marketing team.</dd></div>
+        <div><dt>Where we work</dt><dd>One office, in Kalamassery. We serve businesses across <a href="/locations/kochi/">Kochi and Ernakulam district</a> and <a href="/locations/thrissur/">Thrissur district</a>. <a href="/contact/">Contact details and service areas</a>.</dd></div>
+      </dl>
+    </section>
     {SITE.founders.length > 0 && <section class="place-context section-shell"><div><span class="eyebrow">THE PEOPLE</span><h2>Who you will <span class="serif-word">work with.</span></h2></div><div class="place-chips">{SITE.founders.map((person) => <span class="directory-card"><span>{person.name}</span><small>{person.role}</small></span>)}</div></section>}
     <section class="section-shell service-section">
       <div class="context-panel"><span class="eyebrow">WHAT WE DO</span><h3>One team for search, ads, content and brand</h3><ul>{capabilities.map((item) => <li><Icon name="check" size={16} />{item.name}</li>)}</ul><div class="place-chips">{services.map((service) => <a href={servicePath(service)}>{service.title}<span>↗</span></a>)}</div></div>
@@ -62,3 +75,14 @@ const facts = [
     <ContactSection />
   </main>
 </SiteLayout>
+
+<style>
+  .about-proof { padding-block: 3rem; border-top: 1px solid var(--line); }
+  .about-proof h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.04em; margin-bottom: .75rem; }
+  .about-proof > p { color: var(--muted); line-height: 1.8; max-width: 62ch; }
+  .about-proof dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+  .about-proof dl div { padding: 1.25rem; background: #eeeee7; border-radius: 4px; }
+  .about-proof dt { font-weight: 700; margin-bottom: .4rem; }
+  .about-proof dd { margin: 0; color: var(--muted); line-height: 1.7; font-size: .9rem; }
+  .about-proof dd a { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+</style>

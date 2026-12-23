@@ -284,7 +284,7 @@ try {
     ];
     for (const path of paths) {
       await navigate(path);
-      for (const href of ['tel:+919846730362', 'https://wa.me/918301981869']) {
+      for (const href of ['tel:+919846730362', 'https://wa.me/919846730362']) {
         assert.equal(await evaluate(`(() => {
           const link = document.querySelector('.hero a[href="' + ${JSON.stringify(href)} + '"]');
           if (!link) return false;
@@ -340,7 +340,7 @@ try {
     await evaluate(`window.__qaWhatsAppHref='';document.addEventListener('click', event => {const link=event.target.closest?.('a');if(link && new URL(link.href).hostname==='wa.me'){event.preventDefault();event.stopImmediatePropagation();window.__qaWhatsAppHref=link.href;}},true);const form=document.querySelector('#contact-form');form.elements.name.value='QA Visitor';form.elements.business.value='QA Studio';form.elements.email.value='qa@example.invalid';form.elements.phone.value='+91 9000000000';form.elements.message.value='Browser QA enquiry only; not sent.';form.requestSubmit();`);
     const href = await evaluate('window.__qaWhatsAppHref');
     const url = new URL(href);
-    assert.equal(url.hostname, 'wa.me'); assert.equal(url.pathname, '/918301981869');
+    assert.equal(url.hostname, 'wa.me'); assert.equal(url.pathname, '/919846730362');
     const text = url.searchParams.get('text');
     assert.ok(text.includes('QA Visitor') && text.includes('QA Studio') && text.includes('qa@example.invalid') && text.includes('not sent'));
     assert.ok((await evaluate(`document.querySelector('#contact-status').textContent`)).includes('Review'));

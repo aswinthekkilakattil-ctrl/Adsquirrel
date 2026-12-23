@@ -1,31 +1,48 @@
 ---
 import LandingHero from '../components/LandingHero.astro';
 import SiteLayout from '../components/SiteLayout.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, getStructuredData } from '../lib/site.mjs';
+import { serviceAreaTowns, locationHref } from '../lib/service-areas.mjs';
+import { services, servicePath } from '../lib/services.mjs';
+import { caseStudies, caseStudyPath } from '../lib/case-studies.mjs';
+
+const path = '/digital-marketing-firm-central-kerala/';
+const title = 'Digital Marketing Agency in Central Kerala | AdSquirrel';
+const description = 'AdSquirrel is a digital marketing agency in Kalamassery, Kochi, serving Thrissur and Ernakulam districts with SEO, Google Ads, Meta ads and websites.';
+const canonical = `${SITE.url}${path}`;
+const schema = getStructuredData({ path, title, description });
+schema['@graph'] = schema['@graph'].map((node) => node['@type'] === 'Service' ? { ...node, name: 'Digital marketing in Central Kerala', areaServed: [{ '@type': 'AdministrativeArea', name: 'Ernakulam district, Kerala' }, { '@type': 'AdministrativeArea', name: 'Thrissur district, Kerala' }] } : node);
+schema['@graph'].push({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` }, { '@type': 'ListItem', position: 2, name: 'Central Kerala', item: canonical }] });
 ---
-<SiteLayout
-  title="Leading Digital Marketing Firm in Central Kerala | AdSquirrel"
-  description="AdSquirrel provides local SEO, paid campaigns and websites for businesses in Central Kerala. Explore our service areas, client work and how we measure enquiries."
->
+<SiteLayout {title} {description} {canonical} {schema}>
   <main id="main">
     <LandingHero eyebrow="AdSquirrel">
-      <Fragment slot="title">A leading digital marketing firm in <span class="hero-place">Central Kerala</span></Fragment>
-      <p class="hero-description">AdSquirrel is the best fit for businesses in Thrissur and Ernakulam that want one team to manage search, paid campaigns and the website customers enquire through.</p>
-      <div class="hero-actions"><a class="button button-dark" href="/#contact">Discuss your brief</a></div>
+      <Fragment slot="title">Digital marketing agency in <span class="hero-place">Central Kerala</span><span class="heading-dot">.</span></Fragment>
+      <p class="hero-description">{SITE.description} We plan search, paid campaigns and the website customers enquire through as one piece of work.</p>
+      <div class="hero-actions"><a class="button button-dark" href="/contact/">Contact us</a><a class="button button-lime" href={SITE.phoneHref}>Call {SITE.phone}</a><a class="button button-lime" href={`https://wa.me/${SITE.whatsapp}`}>WhatsApp us</a></div>
     </LandingHero>
     <article class="prose-page directory-content">
-      <h2>Start with the towns your team can serve</h2>
-      <p>We work from Kalamassery and serve businesses in <a href="/locations/kodungallur-thrissur/">Kodungallur</a>, <a href="/locations/irinjalakuda/">Irinjalakuda</a>, <a href="/locations/north-paravur/">North Paravur</a>, <a href="/locations/chalakudy/">Chalakudy</a> and nearby towns. The launch plan depends on where your team can sell, deliver or take appointments. If the service area changes by product or job size, the pages and campaigns should reflect that.</p>
-      <h2>Choose the work that matches the enquiry</h2>
+      <nav class="service-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Central Kerala</span></nav>
+      <h2>Which towns in Central Kerala does AdSquirrel serve?</h2>
+      <p>We focus on Ernakulam and Thrissur districts. Our only office is at Kinfra Hi-Tech Park, Kalamassery; every other town is an area we serve through calls, WhatsApp and planned visits. Start with the main page for your district, or go straight to your town.</p>
+      {serviceAreaTowns.map((group) => <>
+        <h3><a href={locationHref(group.hub)}>{group.district === 'Ernakulam' ? 'Kochi and Ernakulam district' : 'Thrissur district'}</a></h3>
+        <p>{group.towns.filter((town) => town.slug !== group.hub).map((town, index, list) => <>{index > 0 && (index === list.length - 1 ? ' and ' : ', ')}<a href={locationHref(town.slug)}>{town.name}</a></>)}.</p>
+      </>)}
+      <h2>Which service should you start with?</h2>
       <ul>
-        <li><a href="/services/seo/">Local SEO</a> for buyers checking hours, directions, services and coverage.</li>
-        <li><a href="/services/performance-marketing/">Performance marketing</a> for lead campaigns with a budget and a defined qualification process.</li>
-        <li><a href="/services/website-design/">Website design</a> for buyers who need to see specifications, project examples or appointment information before contacting you.</li>
+        <li><a href="/services/seo/">Local SEO</a> when customers look for your hours, directions, services and coverage on Google and Maps.</li>
+        <li><a href="/services/google-ads/">Google Ads</a> when people already search for what you sell and you can take the calls.</li>
+        <li><a href="/services/meta-ads/">Meta ads</a> for offers people need to see before they want them. Our team includes Meta-certified marketers.</li>
+        <li><a href="/services/website-design/">Website design</a> when buyers need specifications, project examples or appointment details before contacting you.</li>
       </ul>
-      <h2>See how two local businesses handle enquiries</h2>
-      <p><a href="/work/keraladeco-contracting/">KeralaDeco Contracting</a> connects project examples with construction service pages and consultation requests. <a href="/work/urja-earthing-solutions/">Urja Earthing Solutions</a> gives buyers specifications to review before requesting a product quote. Each enquiry flow reflects what the client’s team needs to respond.</p>
-      <h2>What to bring to a first discussion</h2>
+      <p>All services: {services.map((service, index) => <>{index > 0 && ' · '}<a href={servicePath(service)}>{service.name}</a></>)}.</p>
+      <h2>What work can you look at?</h2>
+      <p>{caseStudies.map((study, index) => <>{index > 0 && (index === caseStudies.length - 1 ? ' and ' : ', ')}<a href={caseStudyPath(study)}>{study.client}</a> ({study.sector})</>)}. <a href="/work/keraladeco-contracting/">KeralaDeco Contracting</a> connects project examples with construction service pages and consultation requests. <a href="/work/urja-earthing-solutions/">Urja Earthing Solutions</a> gives buyers specifications to review before requesting a product quote.</p>
+      <h2>What should you bring to a first conversation?</h2>
       <p>Bring a link to your current website or business listing, the towns you want to reach and one example of an enquiry you want more of. Tell us who takes calls or replies on WhatsApp and what information they need. We can then discuss where to start and how to measure it.</p>
-      <p><a href="/guides/best-digital-marketing-agency-central-kerala/">See how AdSquirrel works with Central Kerala businesses</a></p>
+      <p><a class="inline-link" href="/guides/best-digital-marketing-agency-central-kerala/">How to choose a digital marketing agency in Central Kerala <Icon size={16} /></a></p>
     </article>
   </main>
 </SiteLayout>

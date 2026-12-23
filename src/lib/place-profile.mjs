@@ -4,13 +4,14 @@
 // fact is not in the data, the sentence that would need it is left out.
 import { localNotes } from './local.mjs';
 import { districtNotes } from './district-notes.mjs';
+import { redirectedPlaces } from './service-areas.mjs';
 import { places, placesBySlug, indexablePlaces, hasPosition, distanceKm, officeDistanceKm } from './places-core.mjs';
 
 const districtSlug = (place) => `${place.district.toLowerCase()}-district`;
 export const districtNoteFor = (place) => districtNotes[districtSlug(place)];
 
 // Places with their own hand-written entry, used as reference points for nearby villages and localities.
-const hubs = places.filter((place) => localNotes[place.slug] && place.type !== 'district');
+const hubs = places.filter((place) => localNotes[place.slug] && place.type !== 'district' && !redirectedPlaces.has(place.slug));
 const loose = (name = '') => name.toLowerCase().replace(/[^a-z]/g, '').replace(/h/g, '').replace(/(.)\1+/g, '$1');
 const listNames = (items) => items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 const km = (value) => value < 1 ? 'under 1 km' : `about ${Math.round(value)} km`;

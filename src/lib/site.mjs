@@ -2,9 +2,10 @@ import { localNotes } from './local.mjs';
 import { getLocalIndustry } from './chalakudy-industries.mjs';
 import { getPlaceProfile } from './place-profile.mjs';
 import { getPlaybook } from './sector-playbooks.mjs';
+import { serviceAreaTowns } from './service-areas.mjs';
 
 const configuredOrigin = import.meta.env?.SITE_URL || process.env.SITE_URL || 'https://www.adsquirrel.in';
-const officePhone = '+91 9846730362';
+const officePhone = '+91 98467 30362';
 const postalAddress = {
   streetAddress: '1st Floor, Kinfra Hi-Tech Park',
   addressLocality: 'Kalamassery',
@@ -18,7 +19,9 @@ export const SITE = {
   email: 'support@nexston.in',
   phone: officePhone,
   phoneHref: `tel:${officePhone.replace(/ /g, '')}`,
-  whatsapp: '918301981869',
+  whatsapp: '919846730362',
+  // The one description used on the home, about and contact pages, the footer, schema and llms.txt.
+  description: 'AdSquirrel is a digital marketing agency based in Kalamassery, Kochi, serving businesses across Thrissur and Ernakulam districts in Central Kerala.',
   address: `${postalAddress.streetAddress}, ${postalAddress.addressLocality}, ${postalAddress.addressRegion} – ${postalAddress.postalCode}`,
   postalAddress,
   instagram: 'https://www.instagram.com/ad.squirrel',
@@ -30,7 +33,8 @@ export const SITE = {
   // Business Profile fields and optional details are tracked in docs/seo/brand-data.md.
   foundingDate: '',
   founders: [],
-  openingHours: [],
+  openingHours: [{ days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '09:00', closes: '18:00' }],
+  hoursText: 'Monday to Saturday, 9 AM to 6 PM',
   profiles: [
     { name: 'Clutch', url: 'https://clutch.co/profile/adsquirrel' },
     { name: 'Goodfirms', url: 'https://www.goodfirms.co/company/adsquirrel' },
@@ -74,6 +78,14 @@ const pageMetadata = new Map([
   ['/locations/pandalam/', {
     title: 'Pandalam Digital Marketing & Local SEO | AdSquirrel',
     description: 'Digital marketing in Pandalam for shops, colleges and pilgrim services. Plan seasonal campaigns with local SEO, Google Ads and Meta ads.',
+  }],
+  ['/locations/thrissur-district/', {
+    title: 'Thrissur District Digital Marketing: Towns We Serve | AdSquirrel',
+    description: 'Digital marketing across Thrissur district, from Thrissur city to Chalakudy, Irinjalakuda, Kodungallur, Guruvayur and Kunnamkulam. Find your town.',
+  }],
+  ['/locations/ernakulam-district/', {
+    title: 'Ernakulam District Digital Marketing: Towns We Serve | AdSquirrel',
+    description: 'Digital marketing across Ernakulam district, from Kochi to Aluva, Kakkanad, Edappally, Angamaly, Perumbavoor and Muvattupuzha. Find your town.',
   }],
   ['/locations/kalamassery/', {
     title: 'Kalamassery Digital Marketing & Ads | AdSquirrel',
@@ -126,12 +138,18 @@ export function getFaqs({ place, industry } = {}) {
 
 export function getOrganization() {
   const organization = {
-    '@type': ['Organization', 'LocalBusiness'], '@id': `${SITE.url}/#organization`, name: SITE.name, alternateName: ['Ad Squirrel', 'AdSquirrel Digital Marketing'],
-    description: 'AdSquirrel is a digital marketing team working from the Kerala Startup Mission campus at Kinfra Hi-Tech Park, Kalamassery, providing SEO, answer engine optimisation, Meta ads, Google Ads, social media, branding, websites and video for businesses across Kerala.',
+    '@type': 'ProfessionalService', '@id': `${SITE.url}/#organization`, name: SITE.name, alternateName: ['Ad Squirrel', 'AdSquirrel Digital Marketing'],
+    description: SITE.description,
     url: `${SITE.url}/`, logo: { '@type': 'ImageObject', '@id': `${SITE.url}/#logo`, url: `${SITE.url}/logo.png`, width: 512, height: 512 }, image: `${SITE.url}/og-image.png`,
     email: SITE.email, telephone: SITE.phone, sameAs: [SITE.instagram, ...SITE.profiles.map(({ url }) => url)],
     address: { '@type': 'PostalAddress', ...SITE.postalAddress },
-    areaServed: [{ '@type': 'State', name: 'Kerala' }, { '@type': 'AdministrativeArea', name: 'Ernakulam district' }, { '@type': 'AdministrativeArea', name: 'Thrissur district' }],
+    geo: { '@type': 'GeoCoordinates', latitude: SITE.geo.latitude, longitude: SITE.geo.longitude },
+    hasMap: SITE.map,
+    areaServed: [
+      { '@type': 'AdministrativeArea', name: 'Ernakulam district, Kerala' },
+      { '@type': 'AdministrativeArea', name: 'Thrissur district, Kerala' },
+      ...serviceAreaTowns.flatMap(({ district, towns }) => towns.map(({ name }) => ({ '@type': 'City', name, containedInPlace: { '@type': 'AdministrativeArea', name: `${district} district, Kerala` } }))),
+    ],
     contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: SITE.phone, email: SITE.email, areaServed: 'IN', availableLanguage: SITE.languages },
     knowsLanguage: SITE.languages,
     knowsAbout: ['Search engine optimization', 'Answer engine optimization', 'Local SEO', 'Google Ads', 'Meta ads', 'Facebook advertising', 'Instagram marketing', 'Social media marketing', 'Branding', 'Website design', 'Video production', 'Conversion tracking'],
@@ -143,6 +161,14 @@ export function getOrganization() {
   return organization;
 }
 
+// Visible breadcrumb trail for a location page: Home / Locations / District / Place. Shared with the schema.
+export function placeCrumbs(place) {
+  const trail = [{ name: 'Home', path: '/' }, { name: 'Locations', path: '/locations/' }];
+  if (place.type !== 'district') trail.push({ name: `${place.district} district`, path: `/locations/${place.district.toLowerCase()}-district/` });
+  trail.push({ name: place.type === 'district' ? `${place.name} district` : place.name, path: `/locations/${place.slug}/` });
+  return trail;
+}
+
 export function getStructuredData({ place, industry, path, title, description } = {}) {
   const meta = getPageMeta({ place, industry, path });
   if (title) meta.title = title;
@@ -150,9 +176,8 @@ export function getStructuredData({ place, industry, path, title, description } 
   const organizationId = `${SITE.url}/#organization`;
   const crumbs = [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` }];
   if (place) {
-    crumbs.push({ '@type': 'ListItem', position: 2, name: 'Locations', item: `${SITE.url}/locations/` });
-    crumbs.push({ '@type': 'ListItem', position: 3, name: place.name, item: `${SITE.url}/locations/${place.slug}/` });
-    if (industry) crumbs.push({ '@type': 'ListItem', position: 4, name: industry.name, item: meta.canonical });
+    for (const crumb of placeCrumbs(place).slice(1)) crumbs.push({ '@type': 'ListItem', position: crumbs.length + 1, name: crumb.name, item: `${SITE.url}${crumb.path}` });
+    if (industry) crumbs.push({ '@type': 'ListItem', position: crumbs.length + 1, name: industry.name, item: meta.canonical });
   } else if (industry) {
     crumbs.push({ '@type': 'ListItem', position: 2, name: 'Industries', item: `${SITE.url}/industries/` });
     crumbs.push({ '@type': 'ListItem', position: 3, name: industry.name, item: meta.canonical });

@@ -1,54 +1,108 @@
 ---
+import { locationHref, serviceAreaBySlug } from '../../lib/service-areas.mjs';
 import SiteLayout from '../../components/SiteLayout.astro';
 import LandingHero from '../../components/LandingHero.astro';
 import ContactSection from '../../components/ContactSection.astro';
+import ContactLinks from '../../components/ContactLinks.astro';
 import Icon from '../../components/Icon.astro';
-import { caseStudies, caseStudiesUpdated, caseStudyPath } from '../../lib/case-studies.mjs';
+import { caseStudies, caseStudiesUpdated, caseStudiesPublished, caseStudyPath } from '../../lib/case-studies.mjs';
 import { placesBySlug } from '../../lib/catalog.mjs';
-import { servicesBySlug, servicePath } from '../../lib/services.mjs';
+import { servicesBySlug, servicePath, serviceCards } from '../../lib/services.mjs';
 import { SITE, getStructuredData } from '../../lib/site.mjs';
 
 export function getStaticPaths() {
   return caseStudies.map((study) => ({ params: { study: study.slug }, props: { study } }));
 }
+// Case studies describe the work delivered and link to the live client website so readers can check it.
+// Results appear only once the client has approved them for publication.
 const { study } = Astro.props;
-const title = `${study.client} case study | AdSquirrel`;
+const title = study.metaTitle || `${study.client} case study | AdSquirrel`;
 const path = caseStudyPath(study);
 const canonical = `${SITE.url}${path}`;
+const studyServices = study.services.map((slug) => servicesBySlug.get(slug)).filter(Boolean);
+const studyPlaces = study.places.map((slug) => placesBySlug.get(slug)).filter(Boolean);
+// The client's main town page, when it is one of the towns we serve.
+const townPlace = studyPlaces.find((place) => serviceAreaBySlug.has(place.slug));
+const others = caseStudies.filter((item) => item.slug !== study.slug);
+const facts = [
+  ['Client', study.client],
+  ['Sector', study.sector.split(' · ')[0]],
+  ...(study.location ? [['Location', study.location]] : []),
+  ['Services', studyServices.map((service) => service.name).join(', ')],
+  ['Live website', study.liveUrl],
+];
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Work', path: '/work/' }, { name: study.client, path }];
 const schema = getStructuredData({ path, title, description: study.description });
 schema['@graph'] = schema['@graph'].filter((node) => node['@type'] !== 'Service');
-schema['@graph'].push({
-  '@type': 'Article',
-  headline: `${study.client} case study`,
-  description: study.description,
-  mainEntityOfPage: { '@id': `${canonical}#webpage` },
-  author: { '@id': `${SITE.url}/#organization` },
-  publisher: { '@id': `${SITE.url}/#organization` },
-  datePublished: caseStudiesUpdated,
-});
+schema['@graph'].push(
+  {
+    '@type': 'Article', '@id': `${canonical}#article`,
+    headline: `${study.client}: ${study.title}`,
+    description: study.description,
+    mainEntityOfPage: { '@id': `${canonical}#webpage` },
+    author: { '@id': `${SITE.url}/#organization` },
+    publisher: { '@id': `${SITE.url}/#organization` },
+    datePublished: caseStudiesPublished,
+    dateModified: caseStudiesUpdated,
+    image: `${SITE.url}/og-image.png`,
+    inLanguage: 'en-IN',
+    about: { '@type': 'Organization', name: study.client, url: study.liveUrl, ...(study.location ? { location: { '@type': 'Place', name: `${study.location}, Kerala` } } : {}) },
+    mentions: studyServices.map((service) => ({ '@type': 'Service', name: service.name, url: `${SITE.url}${servicePath(service)}`, provider: { '@id': `${SITE.url}/#organization` } })),
+  },
+  { '@type': 'BreadcrumbList', itemListElement: crumbs.map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, name: crumb.name, item: `${SITE.url}${crumb.path}` })) },
+);
 ---
 <SiteLayout {title} description={study.description} {canonical} {schema} hasContactForm>
   <main id="main">
     <LandingHero eyebrow={study.sector}>
       <Fragment slot="title"><span class="hero-place">{study.client}</span> case study</Fragment>
       <p class="hero-description">{study.description}</p>
-      <a class="inline-link" href="/work/">All case studies <Icon size={18}/></a>
+      <div class="hero-actions"><a class="button button-dark" href="#contact">Discuss a similar project <Icon size={18} /></a><ContactLinks /></div>
     </LandingHero>
-    <article class="prose-page directory-content">
-      <h2>{study.title}</h2>
-      <p>{study.goal}</p>
-      <h2>Project work</h2>
-      <ul>{study.work.map((item) => <li>{item}</li>)}</ul>
-      <h2>What the project delivered</h2>
-      <p>{study.outcome}</p>
-      <h2>Explore the project</h2>
-      <ul>{study.sources.map(({ label, href }) => <li><a {href}>{label}</a></li>)}</ul>
-      <h2>Related services and areas</h2>
-      <div class="place-chips">
-        {study.services.map((slug) => <a href={servicePath(servicesBySlug.get(slug))}>{servicesBySlug.get(slug).title}</a>)}
-        {study.places.map((slug) => <a href={`/locations/${slug}/`}>{placesBySlug.get(slug).name}</a>)}
-      </div>
+    <nav class="section-shell service-crumbs" aria-label="Breadcrumb">{crumbs.map((crumb, index) => index < crumbs.length - 1 ? <><a href={crumb.path}>{crumb.name}</a> / </> : <span aria-current="page">{crumb.name}</span>)}</nav>
+    <article class="prose-page directory-content case-study">
+      <section aria-labelledby="glance-heading">
+        <h2 id="glance-heading">What did AdSquirrel do for {study.client}?</h2>
+        <p class="case-answer">{study.title}. {study.outcome}</p>
+        <div class="guide-table"><table><tbody>{facts.map(([label, value]) => <tr><th scope="row">{label}</th><td>{label === 'Live website' ? <a href={value}>{value.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a> : value}</td></tr>)}</tbody></table></div>
+      </section>
+      <section aria-labelledby="problem-heading">
+        <h2 id="problem-heading">What did {study.client}’s customers need?</h2>
+        <p>{study.goal}</p>
+      </section>
+      <section aria-labelledby="work-heading">
+        <h2 id="work-heading">What work did we deliver?</h2>
+        <ol>{study.work.map((item) => <li>{item}</li>)}</ol>
+      </section>
+      <section aria-labelledby="outcome-heading">
+        <h2 id="outcome-heading">What can customers do now?</h2>
+        <p>{study.outcome}</p>
+        <p>See it for yourself: {study.sources.map(({ label, href }, index) => <>{index > 0 && ' · '}<a {href}>{label}</a></>)}.</p>
+      </section>
+      <section aria-labelledby="services-heading">
+        <h2 id="services-heading">Which services were involved?</h2>
+        <ul class="service-list">{studyServices.map((service) => <li><Icon name="check" size={16} /><span><a href={servicePath(service, townPlace)}><strong>{service.title}{townPlace ? ` in ${townPlace.name}` : ''}</strong></a>. {serviceCards[service.slug]?.text}</span></li>)}</ul>
+      </section>
+      <section aria-labelledby="apply-heading">
+        <h2 id="apply-heading">How could this apply to your business?</h2>
+        <p>{study.apply}</p>
+        {townPlace && <p>We serve businesses in {townPlace.name} from our Kalamassery office. <a href={locationHref(townPlace.slug)}>Digital marketing agency in {townPlace.name}</a>.</p>}
+        {studyPlaces.length > 0 && <div class="place-chips">{studyPlaces.map((place) => <a href={locationHref(place.slug)}>Marketing in {place.name}</a>)}</div>}
+      </section>
+      <section aria-labelledby="more-heading">
+        <h2 id="more-heading">More of our work</h2>
+        <ul>{others.map((item) => <li><a href={caseStudyPath(item)}>{item.client}: {item.title}</a></li>)}</ul>
+        <a class="inline-link" href="/work/">All case studies <Icon size={16} /></a>
+      </section>
     </article>
     <ContactSection />
   </main>
 </SiteLayout>
+
+<style>
+  .case-study section + section { margin-top: 2.5rem; }
+  .case-answer { font-size: 1.05rem; color: var(--ink); }
+  .case-study .guide-table a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .case-study ol { padding-left: 1.2rem; }
+  .case-study ol li + li { margin-top: .6rem; }
+</style>

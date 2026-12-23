@@ -1,12 +1,14 @@
 # AdSquirrel
 
-AdSquirrel is a digital marketing agency serving businesses across Kerala.
+AdSquirrel is a digital marketing agency based in Kalamassery, Kochi, serving businesses across Thrissur and Ernakulam districts in Central Kerala.
 
 ## Business
 - Office: 1st Floor, Kinfra Hi-Tech Park, Kalamassery, Kerala – 683503, India.
-- Service area: Kerala. Location pages represent service areas, not additional offices.
+- Hours: Monday to Saturday, 9 AM to 6 PM.
+- Service area: Thrissur and Ernakulam districts in Central Kerala, including Kochi, Edappally, Kakkanad, Kalamassery, Aluva, Angamaly, Perumbavoor, North Paravur, Thrippunithura, Muvattupuzha, Kothamangalam, Piravom, Thrissur, Chalakudy, Irinjalakuda, Kodungallur, Guruvayur, Kunnamkulam, Chavakkad, Wadakkancherry, Thriprayar and Mala. These are areas we serve; the only office is in Kalamassery.
+- Team: includes Meta-certified marketers.
 - Email: support@nexston.in
-- Telephone: +91 9846730362
+- Telephone and WhatsApp: +91 98467 30362
 
 ## Services
 - Search engine optimization (SEO) and answer engine optimization (AEO)
@@ -18,6 +20,8 @@ AdSquirrel is a digital marketing agency serving businesses across Kerala.
 
 ## Explore
 - [Home](/): Agency services, approach and contact options.
+- [Contact](/contact/): Address, hours, phone, WhatsApp, map and directions, and the towns we serve.
+- [Kochi and Ernakulam](/locations/kochi/) and [Thrissur](/locations/thrissur/): Main pages for the two districts, linking to each town we serve.
 - [About](/about/): Who we are; a digital marketing team working from the Kerala Startup Mission campus at Kinfra Hi-Tech Park, Kalamassery.
 - [Guides](/guides/): Kerala-specific cost and comparison guides: Meta ads cost, Google Ads cost, agency charges, Meta ads vs Google Ads, SEO vs Google Ads, agency vs freelancer vs in-house.
 - [Services](/services/): Meta ads (Facebook and Instagram ads), Google Ads, social media marketing, creative, SEO, branding, video production and website design, with pages for each town in Thrissur and Ernakulam districts, e.g. /services/meta-ads/irinjalakuda/.

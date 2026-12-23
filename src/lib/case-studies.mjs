@@ -2,6 +2,10 @@ export const caseStudies = [
   {
     slug: 'mockapp',
     client: 'MockApp.in',
+    metaTitle: 'MockApp.in Case Study: Edtech Website & SEO | AdSquirrel',
+    liveUrl: 'https://mockapp.in/home',
+    location: '',
+    apply: 'If your customers need to understand how a product works before they sign up, as with an edtech platform, a software tool or a training institute, the same approach applies: a page for each thing people search for, a plain explanation of what happens after signup, and a separate route for business or institutional buyers.',
     sector: 'Education technology',
     title: 'Helping students find the right mock exam',
     description: 'How MockApp.in connects exam discovery, free mock tests and explanations of post-test analytics, with a separate path for institutions.',
@@ -23,6 +27,10 @@ export const caseStudies = [
   {
     slug: 'urja-earthing-solutions',
     client: 'Urja Earthing Solutions',
+    metaTitle: 'Urja Earthing Solutions Case Study: Catalogue Site | AdSquirrel',
+    liveUrl: 'https://urjaearthingsolutions.com/',
+    location: 'Chalakudy, Thrissur district',
+    apply: 'Manufacturers and suppliers whose buyers search by model and specification, such as plywood units in Perumbavoor or industrial suppliers around Aluva and Kalamassery, can use the same structure: a catalogue staff can maintain, a page for each product with its specifications, and a quote form that tells sales which product the buyer was looking at.',
     sector: 'Industrial products · Chalakudy',
     title: 'Turning a technical catalogue into a quote workflow',
     description: 'A website and catalogue rebuild for a Chalakudy-based earthing supplier, with product specifications, quote enquiries and a plan to preserve legacy links.',
@@ -40,6 +48,10 @@ export const caseStudies = [
   {
     slug: 'keraladeco-contracting',
     client: 'KeralaDeco Contracting',
+    metaTitle: 'KeralaDeco Contracting Case Study: Builder Website | AdSquirrel',
+    liveUrl: 'https://www.keraladecocontracting.com/',
+    location: 'Kodungallur, Thrissur district',
+    apply: 'Contractors, builders and interior firms across Thrissur and Ernakulam can use the same pattern: service pages tied to real projects, a clear statement of the areas you cover, cost guidance, and a consultation form that asks for the location and stage of the project so your team can decide on a site visit.',
     sector: 'Construction · Kodungallur',
     title: 'Connecting local construction searches to project evidence',
     description: 'Service pages, a project portfolio and practical cost guidance for a Kodungallur contractor serving Thrissur and Ernakulam.',
@@ -60,4 +72,5 @@ export const caseStudies = [
 ];
 
 export const caseStudyPath = (study) => study ? `/work/${study.slug}/` : '/work/';
-export const caseStudiesUpdated = '2026-12-11';
+export const caseStudiesUpdated = '2026-12-24';
+export const caseStudiesPublished = '2026-12-11';

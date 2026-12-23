@@ -1,0 +1,96 @@
+---
+import SiteLayout from '../components/SiteLayout.astro';
+import LandingHero from '../components/LandingHero.astro';
+import ContactSection from '../components/ContactSection.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, getStructuredData } from '../lib/site.mjs';
+import { serviceAreaTowns, locationHref } from '../lib/service-areas.mjs';
+
+const path = '/contact/';
+const title = 'Contact AdSquirrel | Kalamassery, Kochi | Digital Marketing';
+const description = 'Call or WhatsApp +91 98467 30362, or visit AdSquirrel at Kinfra Hi-Tech Park, Kalamassery. Open Monday to Saturday, 9 AM to 6 PM. Serving Thrissur and Ernakulam.';
+const canonical = `${SITE.url}${path}`;
+const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`AdSquirrel, ${SITE.address}`)}&output=embed`;
+const faqs = [
+  { question: 'Is AdSquirrel a digital marketing agency near me?', answer: `If your business is in Kalamassery or elsewhere in Kochi, yes: our office is at Kinfra Hi-Tech Park, Kalamassery, open ${SITE.hoursText}. We also serve businesses across Ernakulam and Thrissur districts, from Aluva and Kakkanad to Thrissur and Chalakudy, through calls, WhatsApp and planned visits.` },
+  { question: 'Do I need an appointment to visit?', answer: 'Please message or call before you come, so the right person is free to meet you. We are on the 1st floor at Kinfra Hi-Tech Park, on the Kerala Startup Mission campus.' },
+  { question: 'Do you have offices in other towns?', answer: 'No. Kalamassery is our only office. The towns listed on this page are areas we serve, not branch offices.' },
+  { question: 'What should I send in my first message?', answer: 'Your business name, your website or Google Business Profile link, the towns you want customers from and the kind of enquiry you want more of. That is enough for us to suggest where to start.' },
+];
+const schema = getStructuredData({ path, title, description });
+schema['@graph'] = schema['@graph']
+  .filter((node) => node['@type'] !== 'Service')
+  .map((node) => node['@type'] === 'WebPage' ? { ...node, '@type': 'ContactPage', mainEntity: { '@id': `${SITE.url}/#organization` } } : node);
+schema['@graph'].push(
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` }, { '@type': 'ListItem', position: 2, name: 'Contact', item: canonical }] },
+  { '@type': 'FAQPage', mainEntity: faqs.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
+);
+---
+<SiteLayout {title} {description} {canonical} {schema} hasContactForm>
+  <main id="main">
+    <LandingHero eyebrow="Contact AdSquirrel">
+      <Fragment slot="title">Contact <span class="hero-place">AdSquirrel</span><span class="heading-dot">.</span></Fragment>
+      <p class="hero-description">{SITE.description} Call or WhatsApp us, send an enquiry, or visit our Kalamassery office by appointment.</p>
+      <div class="hero-actions">
+        <a class="button button-dark" href={SITE.phoneHref}>Call {SITE.phone}</a>
+        <a class="button button-lime" href={`https://wa.me/${SITE.whatsapp}`}>WhatsApp us</a>
+        <a class="button button-lime" href="#contact">Send an enquiry</a>
+      </div>
+    </LandingHero>
+    <nav class="section-shell service-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Contact</span></nav>
+
+    <section class="section-shell contact-details" aria-labelledby="office-heading">
+      <div>
+        <h2 id="office-heading">Where is AdSquirrel’s office?</h2>
+        <p>Our office is on the 1st floor at Kinfra Hi-Tech Park, Kalamassery, on the Kerala Startup Mission campus. It is our only office.</p>
+        <dl>
+          <div><dt>Address</dt><dd><address>{SITE.address}, India</address></dd></div>
+          <div><dt>Hours</dt><dd>{SITE.hoursText}</dd></div>
+          <div><dt>Phone and WhatsApp</dt><dd><a href={SITE.phoneHref}>{SITE.phone}</a></dd></div>
+          <div><dt>Email</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
+        </dl>
+        <h3>How do I get there?</h3>
+        <p>Open the map for directions from where you are, then follow the signs for the Kerala Startup Mission campus inside Kinfra Hi-Tech Park. Message us before you set out so someone is free to meet you.</p>
+        <a class="inline-link" href={SITE.map} target="_blank" rel="noopener noreferrer">Get directions in Google Maps <Icon size={16} /></a>
+      </div>
+      <iframe class="contact-map" src={mapEmbed} title="Map showing Kinfra Hi-Tech Park, Kalamassery" loading="lazy" referrerpolicy="no-referrer-when-downgrade" width="600" height="420"></iframe>
+    </section>
+
+    <section class="section-shell contact-areas" aria-labelledby="areas-heading">
+      <h2 id="areas-heading">Which areas does AdSquirrel serve?</h2>
+      <p>We focus on Central Kerala: Ernakulam and Thrissur districts. Each town below has its own page about the businesses and services that matter there. These are areas we serve, not offices.</p>
+      <div class="contact-area-grid">
+        {serviceAreaTowns.map((group) => <div>
+          <h3><a href={`/locations/${group.districtSlug}/`}>{group.district} district</a></h3>
+          <ul>{group.towns.map((town) => <li><a href={locationHref(town.slug)}>{town.name}</a></li>)}</ul>
+        </div>)}
+      </div>
+      <a class="inline-link" href="/digital-marketing-firm-central-kerala/">Digital marketing across Central Kerala <Icon size={16} /></a>
+    </section>
+
+    <section class="faq-section section-shell" id="faq" aria-labelledby="faq-heading">
+      <div><h2 id="faq-heading">Before you get in touch</h2></div>
+      <div class="faq-items">{faqs.map((faq) => <details name="faq"><summary>{faq.question}<span class="faq-plus">+</span></summary><p>{faq.answer}</p></details>)}</div>
+    </section>
+
+    <ContactSection />
+  </main>
+</SiteLayout>
+
+<style>
+  .contact-details { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; padding-block: 3rem; border-top: 1px solid var(--line); align-items: start; }
+  .contact-details h2, .contact-areas h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.04em; margin-bottom: 1rem; }
+  .contact-details h3 { margin-top: 1.75rem; font-size: 1.1rem; }
+  .contact-details p, .contact-areas > p { max-width: 62ch; line-height: 1.8; color: var(--muted); margin-block: .75rem; }
+  .contact-details dl { display: grid; gap: .75rem; margin-top: 1.25rem; }
+  .contact-details dt { font-weight: 700; }
+  .contact-details dd { margin: 0; color: var(--muted); }
+  .contact-details dd a, .contact-area-grid a { text-decoration: underline; text-underline-offset: 3px; }
+  .contact-details address { font-style: normal; }
+  .contact-map { width: 100%; height: 420px; border: 0; border-radius: 4px; background: #eeeee7; }
+  .contact-areas { padding-block: 3rem; border-top: 1px solid var(--line); }
+  .contact-area-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-block: 1.5rem; }
+  .contact-area-grid ul { list-style: none; padding: 0; columns: 2; line-height: 2.4; }
+  .contact-area-grid li a { display: inline-block; min-height: 24px; }
+  @media (max-width: 760px) { .contact-details, .contact-area-grid { grid-template-columns: 1fr; gap: 1.5rem; } .contact-map { height: 320px; } }
+</style>

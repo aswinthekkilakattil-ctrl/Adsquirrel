@@ -1,9 +1,9 @@
 import { townMarketingBriefs } from './town-marketing-briefs.mjs';
 
 export const townMarketingRoot = '/digital-marketing/';
-export const townMarketingUpdated = '2026-12-14';
+export const townMarketingUpdated = '2026-12-24';
 
-export const marketingTopics = [
+const allMarketingTopics = [
   {
     key: 'agency',
     slug: 'digital-marketing-agency-services',
@@ -56,6 +56,11 @@ export const marketingTopics = [
     cta: 'Choose a starting service',
   },
 ];
+
+// The "agency services" topic competed with each town's main page for "digital marketing agency in <town>".
+// Its pages now 301 to /locations/<town>/ (vercel.json), and the town brief is shown on that page instead.
+export const retiredTopicSlugs = ['digital-marketing-agency-services'];
+export const marketingTopics = allMarketingTopics.filter((topic) => !retiredTopicSlugs.includes(topic.slug));
 
 export function townMarketingPath(place, topic) {
   return `${townMarketingRoot}${place.slug}/${topic.slug}/`;

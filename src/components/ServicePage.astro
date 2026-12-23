@@ -1,6 +1,7 @@
 ---
 // Service pages share the home page's layout and sections; only the service, place and local copy change.
 import SiteLayout from './SiteLayout.astro';
+import { locationHref } from '../lib/service-areas.mjs';
 import Icon from './Icon.astro';
 import ContactSection from './ContactSection.astro';
 import LandingHero from './LandingHero.astro';
@@ -99,7 +100,7 @@ const locationValue = place ? (place.type === 'district' ? `${place.name} distri
     <section id="services" class="services-section section-shell">
       <div class="section-heading"><div><span class="eyebrow">MORE WAYS WE HELP{place ? ` IN ${place.name.toUpperCase()}` : ''}</span><h2>Small details.<br />Bigger <span class="serif-word">impact.</span></h2></div><p>{service.name} works best alongside the right<br class="desktop-break" /> search, creative and website work.</p></div>
       <div class="services-grid">{otherServices.map((item, index) => <a class={`service-card ${colors[index % colors.length]}`} href={servicePath(item, place)}><div class="card-top"><Icon name={serviceCards[item.slug]?.icon} size={30}/></div><div><h3>{item.title}</h3><p>{serviceCards[item.slug]?.text}</p></div><div class="card-bottom"><span>{item.short.toUpperCase()}</span><span class="circle-arrow"><Icon size={18}/></span></div></a>)}</div>
-      <a class="inline-link" href={place ? `/locations/${place.slug}/` : '/services/'}>{place ? `Digital marketing agency in ${area}` : 'All services across Thrissur and Ernakulam'} <Icon size={18}/></a>
+      <a class="inline-link" href={place ? locationHref(place.slug) : '/services/'}>{place ? `Digital marketing agency in ${area}` : 'All services across Thrissur and Ernakulam'} <Icon size={18}/></a>
     </section>
     <section class="approach-section" id="approach"><div class="section-shell approach-inner"><div class="approach-copy"><span class="eyebrow">HOW WE WORK</span><h2>Less guesswork.<br />More <span class="serif-word">going places.</span></h2><p>{officeText}</p><a class="button button-lime" href="#contact">Find your starting point <Icon size={18}/></a></div><ol class="approach-steps">{service.steps.map((step, index) => <li><span>0{index + 1}</span><div><h3>{stepTitles[index] || `Step ${index + 1}.`}</h3><p>{step}.</p></div><Icon name="plus" size={18}/></li>)}</ol></div></section>
     <section class="industry-section section-shell" id="industries"><div class="section-heading"><div><span class="eyebrow">WHO IT SUITS</span><h2>Your world.<br />Our <span class="serif-word">next brief.</span></h2></div><p>{service.name} for local businesses{place ? ` in ${place.name}` : ''},<br />starting with what makes yours different.</p></div><div class="industry-links">{industryLinks.map(({ industry, href }, index) => <a href={href}><span class="industry-index">0{index + 1}</span><h3>{industry.name}</h3><Icon size={22}/></a>)}</div><a class="inline-link" href="/industries/">Find your industry <Icon size={18}/></a></section>
@@ -113,7 +114,7 @@ const locationValue = place ? (place.type === 'district' ? `${place.name} distri
         </div>
         <div class="place-brief">
           {(localNote?.seasons || profile?.seasons || []).length > 0 && <><span class="eyebrow">KEY MOMENTS{localNote ? ` IN ${place.name.toUpperCase()}` : ` IN ${place.district.toUpperCase()} DISTRICT`}</span><ul class="service-list">{(localNote?.seasons || profile.seasons).map((season) => <li><Icon name="check" size={16}/>{season}</li>)}</ul></>}
-          <h3>Other services in {place.name}</h3><div class="place-chips"><a href={`/locations/${place.slug}/`}>Digital marketing agency<span>↗</span></a>{otherServices.map((item) => <a href={servicePath(item, place)}>{item.title}<span>↗</span></a>)}</div>
+          <h3>Other services in {place.name}</h3><div class="place-chips"><a href={locationHref(place.slug)}>Digital marketing agency<span>↗</span></a>{otherServices.map((item) => <a href={servicePath(item, place)}>{item.title}<span>↗</span></a>)}</div>
         </div>
       </section>
     ) : (

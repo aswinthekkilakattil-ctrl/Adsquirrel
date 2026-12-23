@@ -3,10 +3,11 @@ import LandingHero from '../../components/LandingHero.astro';
 import SiteLayout from '../../components/SiteLayout.astro';
 import { priorityPlaces } from '../../lib/catalog.mjs';
 import { getStructuredData } from '../../lib/site.mjs';
+import { locationHref } from '../../lib/service-areas.mjs';
 import { marketingTopics, townMarketingPath, townMarketingRoot } from '../../lib/town-marketing.mjs';
 
 const title = 'Digital Marketing for Kerala Towns | AdSquirrel';
-const description = 'Explore agency services, AI-assisted marketing and digital marketing services for Kodungallur, Irinjalakuda, North Paravur and other priority towns.';
+const description = 'Explore AI-assisted marketing and digital marketing services for Kodungallur, Irinjalakuda, North Paravur and other priority towns.';
 const schema = getStructuredData({ path: townMarketingRoot, title, description });
 schema['@graph'] = schema['@graph']
   .filter((node) => node['@type'] !== 'Service')
@@ -16,7 +17,7 @@ schema['@graph'] = schema['@graph']
   <main id="main">
     <LandingHero eyebrow="AdSquirrel">
       <Fragment slot="title">Digital marketing for <span class="hero-place">Kerala towns</span><span class="heading-dot">.</span></Fragment>
-      <p class="hero-description">Choose a town to explore agency deliverables, AI-assisted workflows or marketing services for your business.</p>
+      <p class="hero-description">Choose a town to explore AI-assisted workflows or marketing services, or open the town’s main page for our full agency services there.</p>
       <div class="hero-actions"><a class="button button-dark" href="#towns">Find your town</a></div>
     </LandingHero>
     <div class="directory-page directory-content" id="towns">
@@ -24,6 +25,7 @@ schema['@graph'] = schema['@graph']
         {priorityPlaces.map((place) => <section class="directory-card">
           <h2>{place.name}</h2>
           <ul>
+            <li><a href={locationHref(place.slug)}>Digital marketing agency in {place.name}</a></li>
             {marketingTopics.map((topic) => <li><a href={townMarketingPath(place, topic)}>{topic.label}</a></li>)}
           </ul>
         </section>)}

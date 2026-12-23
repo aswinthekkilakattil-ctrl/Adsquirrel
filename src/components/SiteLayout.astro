@@ -6,7 +6,7 @@ import { SITE, getPageMeta, getStructuredData } from '../lib/site.mjs';
 import { managedContent } from '../lib/rankdesk-content.mjs';
 import '../styles/global.css';
 const { place, industry, noindex = false, hasContactForm = false } = Astro.props;
-const contactHref = hasContactForm ? '#contact' : '/#contact';
+const contactHref = hasContactForm ? '#contact' : '/contact/';
 const meta = getPageMeta({ place, industry, path: Astro.url.pathname });
 const override = managedContent().metadata[Astro.url.pathname];
 const title = override?.title || Astro.props.title || meta.title;
@@ -61,8 +61,8 @@ const searchConsoleToken = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
     <slot />
     <a class="button button-dark floating-contact" href={contactHref}><Icon name="mail" size={18} />Contact us</a>
     <footer class="site-footer">
-      <div class="footer-top"><a href="/" class="wordmark">adsquirrel<span class="brand-dot">.</span></a><p>Big ideas. Local understanding.<br />A little squirrel energy.</p><a class="back-top" href="#top">Back to top ↑</a></div>
-      <div class="footer-columns"><div><span class="eyebrow">FIND US</span><address>{SITE.postalAddress.streetAddress},<br />{SITE.postalAddress.addressLocality}, {SITE.postalAddress.addressRegion} – {SITE.postalAddress.postalCode}</address><a href={SITE.map} target="_blank" rel="noopener noreferrer">Get directions ↗</a></div><div><span class="eyebrow">SAY HELLO</span><a href={`mailto:${SITE.email}`}>Email AdSquirrel</a><a href={SITE.phoneHref}>{SITE.phone}</a><a href={SITE.instagram} target="_blank" rel="noopener noreferrer">Instagram ↗</a></div><div><span class="eyebrow">EXPLORE</span><a href="/about/">About us</a><a href="/services/">Our services</a><a href="/guides/">Guides</a><a href="/locations/">Across Kerala</a><a href="/industries/">Your industry</a><a href="/#faq">A few answers</a><a href="/privacy/">Privacy policy</a></div><div class="footer-note"><img class="footer-logo" src="/images/brand-mark-48.webp" srcset="/images/brand-mark-96.webp 2x" alt="" width="40" height="40" loading="lazy" decoding="async" /><p>Thinking beyond boundaries.</p><span class="malayalam" lang="ml">നമസ്കാരം.</span></div></div>
+      <div class="footer-top"><a href="/" class="wordmark">adsquirrel<span class="brand-dot">.</span></a><p class="footer-about">{SITE.description}</p><a class="back-top" href="#top">Back to top ↑</a></div>
+      <div class="footer-columns"><div><span class="eyebrow">FIND US</span><address>{SITE.postalAddress.streetAddress},<br />{SITE.postalAddress.addressLocality}, {SITE.postalAddress.addressRegion} – {SITE.postalAddress.postalCode}</address><span class="footer-hours">{SITE.hoursText}</span><a href={SITE.map} target="_blank" rel="noopener noreferrer">Get directions ↗</a></div><div><span class="eyebrow">SAY HELLO</span><a href={`mailto:${SITE.email}`}>Email AdSquirrel</a><a href={SITE.phoneHref}>{SITE.phone}</a><a href={`https://wa.me/${SITE.whatsapp}`}>WhatsApp us</a><a href="/contact/">Contact page</a><a href={SITE.instagram} target="_blank" rel="noopener noreferrer">Instagram ↗</a></div><div><span class="eyebrow">EXPLORE</span><a href="/about/">About us</a><a href="/services/">Our services</a><a href="/guides/">Guides</a><a href="/locations/kochi/">Kochi &amp; Ernakulam</a><a href="/locations/thrissur/">Thrissur</a><a href="/digital-marketing-firm-central-kerala/">Central Kerala</a><a href="/locations/">Across Kerala</a><a href="/industries/">Your industry</a><a href="/#faq">A few answers</a><a href="/privacy/">Privacy policy</a></div><div class="footer-note"><img class="footer-logo" src="/images/brand-mark-48.webp" srcset="/images/brand-mark-96.webp 2x" alt="" width="40" height="40" loading="lazy" decoding="async" /><p>Thinking beyond boundaries.</p><span class="malayalam" lang="ml">നമസ്കാരം.</span></div></div>
       <div class="footer-bottom"><span>© {new Date().getFullYear()} AdSquirrel</span><span>Made for people. Built to be found.</span></div>
     </footer>
     <script src="../scripts/site.ts"></script>
@@ -85,6 +85,15 @@ const searchConsoleToken = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 
   .site-footer {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+
+  .footer-about {
+    max-width: 42ch;
+  }
+
+  .footer-hours {
+    display: block;
+    margin-block: .5rem;
   }
 
   .menu-toggle {

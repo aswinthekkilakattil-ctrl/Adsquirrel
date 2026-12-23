@@ -1,0 +1,221 @@
+---
+// One main page per Central Kerala town we serve (src/lib/town-pages.mjs). Hubs (Kochi, Thrissur) list every
+// town in their district; towns link back to their hub. Every answer sits under a question-style heading in the
+// server-rendered HTML, and the JSON-LD only describes what is visible on the page.
+import SiteLayout from './SiteLayout.astro';
+import LandingHero from './LandingHero.astro';
+import ContactLinks from './ContactLinks.astro';
+import ContactSection from './ContactSection.astro';
+import Icon from './Icon.astro';
+import { SITE, getStructuredData, placeCrumbs } from '../lib/site.mjs';
+import { services, servicesBySlug, servicePath, serviceCards } from '../lib/services.mjs';
+import { caseStudies, caseStudyPath } from '../lib/case-studies.mjs';
+import { placesBySlug, distanceKm, officeDistanceKm, servicePlaceSlugs, combinationKeys, industries } from '../lib/catalog.mjs';
+import { localNotes } from '../lib/local.mjs';
+import { serviceAreaTowns, serviceAreaBySlug, locationHref } from '../lib/service-areas.mjs';
+import { townMarketingBriefs } from '../lib/town-marketing-briefs.mjs';
+import { marketingTopics, townMarketingPath } from '../lib/town-marketing.mjs';
+
+const { place, town } = Astro.props;
+const name = place.name;
+const path = `/locations/${place.slug}/`;
+const canonical = `${SITE.url}${path}`;
+const area = serviceAreaBySlug.get(place.slug);
+const group = serviceAreaTowns.find((entry) => entry.district === place.district);
+const isHub = area?.hub === place.slug;
+const hub = area && !isHub ? placesBySlug.get(area.hub) : undefined;
+const note = localNotes[place.slug];
+const crumbs = placeCrumbs(place);
+const km = officeDistanceKm(place);
+
+// Hubs list every town in the district. Towns list the nearest other towns we serve, in either district.
+const allTowns = serviceAreaTowns.flatMap((entry) => entry.towns).filter((item) => item.slug !== place.slug);
+const nearby = isHub
+  ? group.towns.filter((item) => item.slug !== place.slug)
+  : allTowns.filter((item) => item.slug !== area?.hub).map((item) => ({ ...item, km: distanceKm(place, placesBySlug.get(item.slug)) ?? Infinity })).sort((a, b) => a.km - b.km).slice(0, 5);
+
+const townServices = services.map((service) => ({ service, href: servicePath(service, servicePlaceSlugs.has(place.slug) ? place : undefined) }));
+const localWork = caseStudies.filter((study) => study.places.includes(place.slug));
+const otherWork = caseStudies.filter((study) => !study.places.includes(place.slug));
+const brief = townMarketingBriefs[place.slug]?.agency;
+const townTopics = townMarketingBriefs[place.slug] ? marketingTopics : [];
+const industryPlans = industries.filter((industry) => combinationKeys.has(`${place.slug}/${industry.slug}`));
+
+const reasons = [
+  ['Where we are', `Our only office is on the 1st floor at Kinfra Hi-Tech Park, Kalamassery, on the Kerala Startup Mission campus${km !== undefined && km >= 15 ? `, about ${Math.round(km)} km in a straight line from ${name}` : ''}. ${km !== undefined && km < 3 ? '' : `${name} is an area we serve, not a branch office. `}Meetings are by appointment.`],
+  ['Meta-certified marketers', 'Our team includes Meta-certified marketers, who plan and run the Facebook and Instagram campaigns we manage.'],
+  ['One team for search, ads and your website', 'SEO, Google Ads, Meta ads, content and web design are planned together, so the ad, the page and the enquiry form work as one route.'],
+  ['English and Malayalam', 'Pages, ads, captions and video in the language your customers use, checked by people who speak it.'],
+  ['You keep control', 'Ad accounts, analytics, your domain and published files stay in your business’s name.'],
+  ['Work you can check', 'Our case studies describe what we built for real clients and link to the live websites.'],
+];
+const process = [
+  ['Review', `We look at your website, Google Business Profile, past campaigns and the businesses competing with you in ${name}.`],
+  ['Plan', 'We agree the customers and areas to target, the channels, a budget, and what counts as a qualified enquiry.'],
+  ['Launch', 'We set up tracking for calls, WhatsApp and forms, then publish the pages, profiles and campaigns in the agreed order.'],
+  ['Report and adjust', 'We review enquiries with you, not just clicks, and move effort toward what brings the customers you want.'],
+];
+const choosing = [
+  'Ask for work similar to yours, and check the live website or campaign it links to.',
+  'Ask who will do the work day to day, and whether that includes certified specialists for the platforms you will use.',
+  'Get a written scope that separates the agency fee, production costs and ad spend.',
+  'Agree how enquiries will be tracked and reported, and how often you will review them together.',
+  'Confirm that the ad accounts, website and files will be in your name.',
+  'Be wary of anyone who guarantees first place on Google or a fixed number of leads. Nobody controls those results.',
+];
+const faqs = town.faqs;
+const enquiryHref = '#contact';
+const whatsapp = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Hello AdSquirrel, I run a business in ${name} and would like to discuss digital marketing.`)}`;
+
+const schema = getStructuredData({ place, path, title: town.title, description: town.description });
+const organizationId = `${SITE.url}/#organization`;
+schema['@graph'] = schema['@graph'].filter((node) => !['FAQPage', 'Service', 'BreadcrumbList'].includes(node['@type']));
+schema['@graph'].push(
+  { '@type': 'Service', '@id': `${canonical}#service`, name: `Digital marketing in ${name}`, serviceType: 'Digital marketing agency services', description: town.opening, provider: { '@id': organizationId }, url: canonical,
+    areaServed: { '@type': 'City', name, containedInPlace: { '@type': 'AdministrativeArea', name: `${place.district} district, Kerala` } },
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: `Digital marketing services in ${name}`, itemListElement: townServices.map(({ service, href }) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: service.name, url: `${SITE.url}${href}` } })) } },
+  { '@type': 'BreadcrumbList', itemListElement: crumbs.map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, name: crumb.name, item: `${SITE.url}${crumb.path}` })) },
+  { '@type': 'FAQPage', mainEntity: faqs.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
+);
+---
+<SiteLayout {place} title={town.title} description={town.description} {canonical} {schema} hasContactForm>
+  <main id="main" class="town-page">
+    <LandingHero eyebrow={`Digital marketing agency · ${name}`}>
+      <Fragment slot="title">{town.h1}</Fragment>
+      <p class="hero-description town-opening">{town.opening}</p>
+      <div class="hero-actions">
+        <a class="button button-dark" href={enquiryHref}>Send an enquiry <Icon size={18} /></a>
+        <a class="button button-lime" href={SITE.phoneHref}>Call {SITE.phone}</a>
+        <a class="button button-lime" href={whatsapp}>WhatsApp us</a>
+      </div>
+    </LandingHero>
+
+    <nav class="section-shell service-crumbs town-crumbs" aria-label="Breadcrumb">
+      {crumbs.map((crumb, index) => index < crumbs.length - 1 ? <><a href={crumb.path}>{crumb.name}</a> / </> : <span aria-current="page">{crumb.name}</span>)}
+    </nav>
+
+    <section class="section-shell town-section" aria-labelledby="why-heading">
+      <h2 id="why-heading">Why do {name} businesses consider AdSquirrel?</h2>
+      <p class="town-lead">{SITE.description} Here is what you can check before you decide.</p>
+      <dl class="town-reasons">{reasons.map(([term, detail]) => <div><dt>{term}</dt><dd>{detail}</dd></div>)}</dl>
+    </section>
+
+    <section class="section-shell town-section" aria-labelledby="market-heading">
+      <h2 id="market-heading">{town.marketHeading}</h2>
+      <div class="town-columns">
+        <div class="town-prose">{town.market.map((paragraph) => <p>{paragraph}</p>)}</div>
+        {note?.seasons?.length > 0 && <aside class="place-brief"><h3>Busy periods to plan for in {name}</h3><ul class="service-list">{note.seasons.map((season) => <li><Icon name="check" size={16} />{season}</li>)}</ul></aside>}
+      </div>
+    </section>
+
+    <section class="section-shell town-section" aria-labelledby="businesses-heading">
+      <h2 id="businesses-heading">Which {name} businesses do we help, and how?</h2>
+      <div class="town-cards">
+        {town.businesses.map((business) => <article class="town-card">
+          <h3>{business.name}</h3>
+          <p><strong>What customers do:</strong> {business.need}</p>
+          <p><strong>What suits them:</strong> {business.why}</p>
+          <div class="place-chips">{business.services.map((slug) => servicesBySlug.get(slug)).filter(Boolean).map((service) => <a href={servicePath(service, servicePlaceSlugs.has(place.slug) ? place : undefined)}>{service.name}{servicePlaceSlugs.has(place.slug) ? ` in ${name}` : ''}</a>)}</div>
+        </article>)}
+      </div>
+      {industryPlans.length > 0 && <><h3 class="town-subhead">Marketing plans by industry in {name}</h3><div class="place-chips">{industryPlans.map((industry) => <a href={`/locations/${place.slug}/${industry.slug}/`}>{industry.name} in {name}</a>)}</div></>}
+    </section>
+
+    {brief && <section class="section-shell town-section" aria-labelledby="brief-heading">
+      <h2 id="brief-heading">What could a first brief look like in {name}?</h2>
+      <div class="town-prose"><h3>{brief[0]}</h3><p>{brief[1]}</p><p>{brief[2]}</p></div>
+    </section>}
+
+    <section class="section-shell town-section" aria-labelledby="services-heading">
+      <h2 id="services-heading">What services does AdSquirrel offer in {name}?</h2>
+      <ul class="town-services">{townServices.map(({ service, href }) => <li><a href={href}><strong>{service.title}</strong><span>{serviceCards[service.slug]?.text || service.description}</span></a></li>)}</ul>
+      {townTopics.length > 0 && <div class="place-chips">{townTopics.map((topic) => <a href={townMarketingPath(place, topic)}>{topic.label} in {name}</a>)}</div>}
+    </section>
+
+    <section class="section-shell town-section town-columns" aria-label="How we work and what it costs">
+      <div>
+        <h2>How do we work with businesses in {name}?</h2>
+        <ol class="town-steps">{process.map(([step, detail]) => <li><strong>{step}.</strong> {detail}</li>)}</ol>
+      </div>
+      <div>
+        <h2>How much does a digital marketing agency cost in {name}?</h2>
+        <div class="town-prose">
+          <p>There is no fixed package price, because the work depends on your goal and the channels that suit it. Every proposal we send separates three costs: our fee for managing campaigns or delivering a project, production such as shoots and design, and the ad spend you pay directly to Google or Meta, plus GST.</p>
+          <p>You can start with one channel, a baseline and a review date, and add more once the first piece of work is bringing the enquiries you want. <a href="/guides/digital-marketing-agency-cost-kerala/">Read our guide to agency charges in Kerala</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell town-section" aria-labelledby="choose-heading">
+      <h2 id="choose-heading">How do you choose the best digital marketing agency in {name}?</h2>
+      <div class="town-columns">
+        <ul class="service-list">{choosing.map((item) => <li><Icon name="check" size={16} />{item}</li>)}</ul>
+        <div class="town-prose"><p>{town.choose}</p><p><a href="/guides/best-digital-marketing-agency-central-kerala/">Read our guide to choosing a digital marketing agency in Central Kerala</a>.</p></div>
+      </div>
+    </section>
+
+    <section class="section-shell town-section" aria-labelledby="work-heading">
+      <h2 id="work-heading">{localWork.length ? `What have we done for businesses in ${name}?` : 'What work can you look at?'}</h2>
+      <ul class="town-work">{[...localWork, ...otherWork].map((study) => <li><a href={caseStudyPath(study)}><strong>{study.client}</strong><span>{study.sector}</span><span>{study.title}</span></a></li>)}</ul>
+      <a class="inline-link" href="/work/">All case studies <Icon size={16} /></a>
+    </section>
+
+    <section class="section-shell town-section" aria-labelledby="areas-heading">
+      <h2 id="areas-heading">{isHub ? `Which towns in ${place.district} district do we serve?` : `Which towns near ${name} do we serve?`}</h2>
+      {hub && <p class="town-lead">{name} is part of our <a href={locationHref(hub.slug)}>{hub.name} and {place.district} district</a> service area.</p>}
+      {isHub && <p class="town-lead">Each town has its own page with the businesses, seasons and services that matter there. For the rest of the district, see <a href={`/locations/${group.districtSlug}/`}>{place.district} district</a>.</p>}
+      <div class="place-chips">{nearby.map((item) => <a href={locationHref(item.slug)}>Digital marketing agency in {item.name}</a>)}</div>
+    </section>
+
+    <section class="faq-section section-shell" id="faq" aria-labelledby="faq-heading">
+      <div><h2 id="faq-heading">Questions businesses in {name} ask us</h2><p>Straight answers, without promises nobody can keep.</p></div>
+      <div class="faq-items">{faqs.map((faq) => <details name="faq"><summary>{faq.question}<span class="faq-plus">+</span></summary><p>{faq.answer}</p></details>)}</div>
+    </section>
+
+    <section class="section-shell town-section town-contact" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">How do I contact AdSquirrel about marketing in {name}?</h2>
+      <dl class="town-reasons">
+        <div><dt>Office</dt><dd><address>{SITE.address}</address><a href={SITE.map} target="_blank" rel="noopener noreferrer">Get directions ↗</a></dd></div>
+        <div><dt>Hours</dt><dd>{SITE.hoursText}</dd></div>
+        <div><dt>Phone and WhatsApp</dt><dd><a href={SITE.phoneHref}>{SITE.phone}</a></dd></div>
+        <div><dt>Email</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
+      </dl>
+      <ContactLinks />
+      <a class="inline-link" href="/contact/">All contact details and service areas <Icon size={16} /></a>
+    </section>
+
+    <ContactSection />
+  </main>
+</SiteLayout>
+
+<style>
+  .town-crumbs { margin-top: 1.5rem; }
+  .town-section { padding-block: 3rem; border-top: 1px solid var(--line); }
+  .town-section h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.04em; line-height: 1.2; margin-bottom: 1.25rem; max-width: 30ch; }
+  .town-section h3 { font-size: 1.1rem; margin-bottom: .5rem; }
+  .town-lead, .town-prose p { max-width: 68ch; line-height: 1.8; color: var(--muted); font-size: .95rem; }
+  .town-prose p + p { margin-top: 1rem; }
+  .town-prose a, .town-lead a { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+  .town-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  .town-reasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+  .town-reasons div { padding: 1.25rem; background: #eeeee7; border-radius: 4px; }
+  .town-reasons dt { font-weight: 700; margin-bottom: .4rem; }
+  .town-reasons dd { margin: 0; line-height: 1.7; color: var(--muted); font-size: .9rem; }
+  .town-reasons dd a { text-decoration: underline; display: inline-block; margin-top: .4rem; min-height: 24px; }
+  .town-reasons address { font-style: normal; }
+  .town-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+  .town-card { padding: 1.5rem; border: 1px solid var(--line); border-radius: 4px; }
+  .town-card p { line-height: 1.7; color: var(--muted); font-size: .9rem; margin-bottom: .75rem; }
+  .town-card strong { color: var(--ink); }
+  .town-card .place-chips a, .town-section > .place-chips a { min-height: 44px; }
+  .town-subhead { margin-top: 2rem; }
+  .town-services, .town-work { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .town-services a, .town-work a { display: flex; flex-direction: column; gap: .35rem; height: 100%; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 4px; line-height: 1.6; }
+  .town-services span, .town-work span { color: var(--muted); font-size: .85rem; }
+  .town-services a:hover, .town-work a:hover { border-color: var(--ink); }
+  .town-steps { padding-left: 1.2rem; line-height: 1.8; color: var(--muted); font-size: .95rem; }
+  .town-steps li + li { margin-top: .75rem; }
+  .town-steps strong { color: var(--ink); }
+  .town-contact .direct-contact { margin-block: 1.5rem 1rem; }
+  @media (max-width: 760px) { .town-columns { grid-template-columns: 1fr; gap: 1.5rem; } .town-section { padding-block: 2.25rem; } }
+</style>

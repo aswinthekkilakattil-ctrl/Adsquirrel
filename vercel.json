@@ -6,7 +6,11 @@
     { "source": "/advertising-company-kerala", "destination": "/", "permanent": true },
     { "source": "/advertising-company-kerala/", "destination": "/", "permanent": true },
     { "source": "/advertising-agency-kochi", "destination": "/locations/kochi/", "permanent": true },
-    { "source": "/advertising-agency-kochi/", "destination": "/locations/kochi/", "permanent": true }
+    { "source": "/advertising-agency-kochi/", "destination": "/locations/kochi/", "permanent": true },
+    { "source": "/locations/ernakulam-ernakulam", "destination": "/locations/kochi/", "permanent": true },
+    { "source": "/locations/ernakulam-ernakulam/", "destination": "/locations/kochi/", "permanent": true },
+    { "source": "/digital-marketing/:place/digital-marketing-agency-services", "destination": "/locations/:place/", "permanent": true },
+    { "source": "/digital-marketing/:place/digital-marketing-agency-services/", "destination": "/locations/:place/", "permanent": true }
   ],
   "headers": [
     { "source": "/_astro/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },

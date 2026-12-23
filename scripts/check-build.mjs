@@ -4,6 +4,9 @@ import { resolve, join, relative } from 'node:path';
 import { places, industries, combinations, districts, sitemapPaths, sitemapEntries, isIndexablePlace, placeIndexing } from '../src/lib/catalog.mjs';
 import { SITE, getFaqs } from '../src/lib/site.mjs';
 import { localNotes } from '../src/lib/local.mjs';
+import { townPages } from '../src/lib/town-pages.mjs';
+import { redirectedPlaces } from '../src/lib/service-areas.mjs';
+import { placesBySlug } from '../src/lib/places-core.mjs';
 
 const root = resolve('dist');
 const errors = [];
@@ -53,6 +56,18 @@ for (let a = 0; a < localPages.length; a++) for (let b = a + 1; b < localPages.l
 }
 check(mostSimilar.score <= MAX_SIMILARITY, `Town pages too similar (${Math.round(mostSimilar.score * 100)}%, limit ${MAX_SIMILARITY * 100}%): ${mostSimilar.pair}`);
 const vercel = JSON.parse(await readFile('vercel.json', 'utf8'));
+// Town pages: one per town, an opening of 40 to 60 words, and every redirected place left out of the build.
+for (const [slug, town] of Object.entries(townPages)) {
+  const words = town.opening.split(/\s+/).length;
+  check(words >= 40 && words <= 60, `Town opening should be 40-60 words (${words}): ${slug}`);
+  check(town.title.length <= 65 && town.description.length <= 165, `Town title or description too long: ${slug}`);
+  check(town.faqs.length >= 4 && town.businesses.length >= 4, `Town page needs at least 4 FAQs and 4 business types: ${slug}`);
+}
+for (const [slug, target] of redirectedPlaces) {
+  check(!sitemapSet.has(`/locations/${slug}/`), `Redirected place in sitemap: ${slug}`);
+  check(!(await exists(fileFor(`/locations/${slug}/`))), `Redirected place still built: ${slug}`);
+  check(isIndexablePlace(placesBySlug.get(target)), `Redirect target is not indexable: ${target}`);
+}
 check(vercel.headers.some((rule) => rule.source.startsWith('/api/') && rule.headers.some((header) => header.key === 'X-Robots-Tag' && /noindex/.test(header.value))), 'API responses must send X-Robots-Tag: noindex.');
 const redirectSources = new Set(vercel.redirects.map(({ source }) => source));
 check(sitemapPaths.every((path) => !redirectSources.has(path)), 'Sitemap must omit redirect sources.');
@@ -70,7 +85,8 @@ function checkStructuredData(html, path) {
       const businesses = graph.filter((item) => item['@id'] === `${SITE.url}/#organization`);
       const business = businesses[0];
       const types = business?.['@type'];
-      check(businesses.length === 1 && Array.isArray(types) && types.includes('Organization') && types.includes('LocalBusiness'), `Expected one organization and local business entity: ${path}`);
+      check(businesses.length === 1 && types === 'ProfessionalService', `Expected one ProfessionalService entity: ${path}`);
+      check(business?.description === SITE.description && business?.openingHoursSpecification?.length === SITE.openingHours.length, `Organization description or hours differ from site.mjs: ${path}`);
       check(business?.name === SITE.name && business.url === `${SITE.url}/` && business.logo?.url === `${SITE.url}/logo.png` && business.telephone === SITE.phone, `Inconsistent brand details: ${path}`);
       check(Object.entries(SITE.postalAddress).every(([key, value]) => business?.address?.[key] === value), `Inconsistent office address: ${path}`);
       const profiles = [SITE.instagram, ...SITE.profiles.map(({ url }) => url)];
